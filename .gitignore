@@ -1,0 +1,4 @@
+# Build and temp files
+
+obj/
+bin/
