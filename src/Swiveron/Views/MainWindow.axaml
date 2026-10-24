@@ -10,7 +10,24 @@
         Title="Swiveron"
         Background="#0B0E10">
 
-    <Design.DataContext>
-        <vm:MainViewModel />
-    </Design.DataContext>
+        <DockPanel Margin="12">
+            <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}"
+                       TextWrapping="Wrap" Margin="0,8,0,0" />
+            <Button DockPanel.Dock="Bottom" Content="Add test profile"
+                    Command="{Binding AddTestProfileCommand}" Margin="0,8,0,0" />
+            <ListBox ItemsSource="{Binding Profiles}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ProfileViewModel">
+                        <Button Command="{Binding ActivateCommand}"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Left">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Summary}" Opacity="0.7" />
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
 </Window>
