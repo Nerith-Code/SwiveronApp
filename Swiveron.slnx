@@ -9,5 +9,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Swiveron.Core.Tests/Swiveron.Core.Tests.csproj" />
+    <Project Path="tests/Swiveron.Platform.Tests/Swiveron.Platform.Tests.csproj" />
   </Folder>
 </Solution>
