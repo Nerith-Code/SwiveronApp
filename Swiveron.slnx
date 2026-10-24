@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Swiveron.Core/Swiveron.Core.csproj" />
+    <Project Path="src/Swiveron.Platform.Linux/Swiveron.Platform.Linux.csproj" />
+    <Project Path="src/Swiveron.Platform.MacOS/Swiveron.Platform.MacOS.csproj" />
+    <Project Path="src/Swiveron.Platform.Shared/Swiveron.Platform.Shared.csproj" />
+    <Project Path="src/Swiveron.Platform.Windows/Swiveron.Platform.Windows.csproj" />
+    <Project Path="src/Swiveron/Swiveron.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Swiveron.Core.Tests/Swiveron.Core.Tests.csproj" />
+  </Folder>
+</Solution>

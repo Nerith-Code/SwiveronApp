@@ -22,4 +22,12 @@
     </PackageReference>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
   </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Swiveron.Core\Swiveron.Core.csproj" />
+    <ProjectReference Include="..\Swiveron.Platform.Shared\Swiveron.Platform.Shared.csproj" />
+    <ProjectReference Include="..\Swiveron.Platform.Windows\Swiveron.Platform.Windows.csproj" />
+    <ProjectReference Include="..\Swiveron.Platform.Linux\Swiveron.Platform.Linux.csproj" />
+    <ProjectReference Include="..\Swiveron.Platform.MacOS\Swiveron.Platform.MacOS.csproj" />
+  </ItemGroup>
 </Project>
