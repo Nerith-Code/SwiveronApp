@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -32,7 +33,9 @@ public partial class MainViewModel : ViewModelBase
             Profiles.Add(new ProfileViewModel(profile, ActivateProfileAsync));
     }
 
-    private async Task ActivateProfileAsync(Profile profile)
+    private async Task ActivateProfileAsync(Profile profile) => await RunSwitchAsync(profile);
+
+    private async Task<SwitchResult> RunSwitchAsync(Profile profile)
     {
         Status = $"Switching to {profile.Name}...";
 
@@ -41,6 +44,20 @@ public partial class MainViewModel : ViewModelBase
         Status = result.Success
             ? $"Switched to {profile.Name}"
             : string.Join(Environment.NewLine, result.Errors);
+
+        return result;
+    }
+
+    public async Task<string> SwitchByNameAsync(string name)
+    {
+        var match = Profiles.FirstOrDefault(p =>
+            string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
+
+        if (match is null)
+            return $"error: no profile named '{name}'";
+
+        var result = await RunSwitchAsync(match.Profile);
+        return result.Success ? "ok" : "error: " + string.Join("; ", result.Errors);
     }
 
     // Temporary: 
