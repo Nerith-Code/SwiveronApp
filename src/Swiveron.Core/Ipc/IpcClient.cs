@@ -24,8 +24,8 @@ public static class IpcClient
         }
 
         using (pipe)
-        using (var writer = new StreamWriter(pipe) { AutoFlush = true})
         using (var reader = new StreamReader(pipe))
+        using (var writer = new StreamWriter(pipe) { AutoFlush = true})
         {
             await writer.WriteLineAsync(command.Serialize());
             return await reader.ReadLineAsync();
