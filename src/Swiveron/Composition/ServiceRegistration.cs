@@ -22,15 +22,23 @@ public static class ServiceRegistration
         services.AddSingleton<MainViewModel>();
 
         if (OperatingSystem.IsWindows())
+        {
             services.AddSingleton<IProcessLauncher, WindowsProcessLauncher>();
+            services.AddSingleton<IAudioService>(
+                new UnsupportedAudioService("Windows audio switching is not implemented yet."));
+        }
         else if (OperatingSystem.IsLinux())
+        {
             services.AddSingleton<IProcessLauncher, LinuxProcessLauncher>();
+            services.AddSingleton<IAudioService, LinuxAudioService>();
+        }
         else
+        {
             throw new PlatformNotSupportedException(
                 "The macOS process launcher has not been written yet.");
+        }
 
         // Not implemented yet
-        services.AddSingleton<IAudioService>(new UnsupportedAudioService("Audio switching is not implemented yet."));
         services.AddSingleton<IMonitorService>(new UnsupportedMonitorService("Monitor switching is not implemented yet."));
         services.AddSingleton<IRgbService>(new UnsupportedRgbService("RGB support is not implemented yet."));
         services.AddSingleton<IStartupService>(new UnsupportedStartupService("Start with system is not implemented yet."));
