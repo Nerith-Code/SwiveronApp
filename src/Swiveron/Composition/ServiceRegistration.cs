@@ -24,8 +24,7 @@ public static class ServiceRegistration
         if (OperatingSystem.IsWindows())
         {
             services.AddSingleton<IProcessLauncher, WindowsProcessLauncher>();
-            services.AddSingleton<IAudioService>(
-                new UnsupportedAudioService("Windows audio switching is not implemented yet."));
+            services.AddSingleton<IAudioService, WindowsAudioService>();
         }
         else if (OperatingSystem.IsLinux())
         {
