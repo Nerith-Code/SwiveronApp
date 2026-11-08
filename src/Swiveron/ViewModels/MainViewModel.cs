@@ -60,6 +60,8 @@ public partial class MainViewModel : ViewModelBase
         return result.Success ? "ok" : "error: " + string.Join("; ", result.Errors);
     }
 
+    public AppSettings Settings => _config.Settings;
+
     // Temporary: 
     [RelayCommand]
     private void AddTestProfile()

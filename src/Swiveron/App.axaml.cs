@@ -9,6 +9,7 @@ using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Swiveron.Composition;
 using Swiveron.Core.Ipc;
+using Swiveron.Core.Services;
 using Swiveron.ViewModels;
 using Swiveron.Views;
 
@@ -20,6 +21,7 @@ public partial class App : Application
     private MainWindow? _window;
     private bool _isQuitting;
     private IpcServer? _ipc;
+    private IServiceProvider? _services;
 
     public override void Initialize()
     {
@@ -33,12 +35,15 @@ public partial class App : Application
             _desktop = desktop;
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
-            var services = ServiceRegistration.Build();
-            var viewModel = services.GetRequiredService<MainViewModel>();
+            _services = ServiceRegistration.Build();
+            var viewModel = _services.GetRequiredService<MainViewModel>();
 
             _window = new MainWindow { DataContext = viewModel };
             _window.Closing += OnWindowClosing;
-            _window.Show();
+            
+            bool trayLaunch = desktop.Args is { } args && Array.IndexOf(args, "--tray") >= 0;
+            if (!(trayLaunch && viewModel.Settings.StartInTray))
+                _window.Show();
 
             _ipc = new IpcServer(
                 IpcDefaults.PipeName,
@@ -63,6 +68,23 @@ public partial class App : Application
                 if (string.IsNullOrWhiteSpace(command.Argument))
                     return "error: usage: switch <profile>";
                 return await viewModel.SwitchByNameAsync(command.Argument);
+            case "ping":
+                return "ok";
+            case "startup":
+            {
+                var startup = _services!.GetRequiredService<IStartupService>();
+                switch (command.Argument)
+                {
+                    case "on":
+                        await startup.SetEnabledAsync(true);
+                        return "ok";
+                    case "off":
+                        await startup.SetEnabledAsync(false);
+                        return "ok";
+                    default:
+                        return await startup.IsEnabledAsync() ? "enabled" : "disabled";  
+                }
+            }
 
             default:
                 return $"error: unknown command '{command.Name}";

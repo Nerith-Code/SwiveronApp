@@ -12,11 +12,10 @@ sealed class Program
     [STAThread]
     public static int Main(string[] args)
     {
-        if (args.Length > 0 && !args[0].StartsWith("--"))
-            return RunCommandLine(args);
+        bool trayLaunch = Array.IndexOf(args, "--tray") >= 0;
         
         string? existing = IpcClient
-            .TrySendAsync(IpcDefaults.PipeName, new IpcCommand("show"))
+            .TrySendAsync(IpcDefaults.PipeName, new IpcCommand(trayLaunch ? "ping" : "show"))
             .GetAwaiter().GetResult();
         if (existing is not null)
             return 0;

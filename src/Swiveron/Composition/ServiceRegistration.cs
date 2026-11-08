@@ -25,22 +25,22 @@ public static class ServiceRegistration
         {
             services.AddSingleton<IProcessLauncher, WindowsProcessLauncher>();
             services.AddSingleton<IAudioService, WindowsAudioService>();
+            services.AddSingleton<IStartupService, WindowsStartupService>();
         }
         else if (OperatingSystem.IsLinux())
         {
             services.AddSingleton<IProcessLauncher, LinuxProcessLauncher>();
             services.AddSingleton<IAudioService, LinuxAudioService>();
+            services.AddSingleton<IStartupService, LinuxStartupService>();
         }
-        else
+        else if (OperatingSystem.IsMacOS())
         {
-            throw new PlatformNotSupportedException(
-                "The macOS process launcher has not been written yet.");
+            throw new PlatformNotSupportedException("The macOS process launcher has not been written yet.");
         }
 
         // Not implemented yet
         services.AddSingleton<IMonitorService>(new UnsupportedMonitorService("Monitor switching is not implemented yet."));
         services.AddSingleton<IRgbService>(new UnsupportedRgbService("RGB support is not implemented yet."));
-        services.AddSingleton<IStartupService>(new UnsupportedStartupService("Start with system is not implemented yet."));
         services.AddSingleton<IHotkeyService>(new UnsupportedHotkeyService("Hotkeys are not implemented yet."));
 
         return services.BuildServiceProvider();
