@@ -26,12 +26,14 @@ public static class ServiceRegistration
             services.AddSingleton<IProcessLauncher, WindowsProcessLauncher>();
             services.AddSingleton<IAudioService, WindowsAudioService>();
             services.AddSingleton<IStartupService, WindowsStartupService>();
+            services.AddSingleton<IRgbService, OpenRgbService>();
         }
         else if (OperatingSystem.IsLinux())
         {
             services.AddSingleton<IProcessLauncher, LinuxProcessLauncher>();
             services.AddSingleton<IAudioService, LinuxAudioService>();
             services.AddSingleton<IStartupService, LinuxStartupService>();
+            services.AddSingleton<IRgbService, OpenRgbService>();
         }
         else if (OperatingSystem.IsMacOS())
         {
@@ -40,7 +42,6 @@ public static class ServiceRegistration
 
         // Not implemented yet
         services.AddSingleton<IMonitorService>(new UnsupportedMonitorService("Monitor switching is not implemented yet."));
-        services.AddSingleton<IRgbService>(new UnsupportedRgbService("RGB support is not implemented yet."));
         services.AddSingleton<IHotkeyService>(new UnsupportedHotkeyService("Hotkeys are not implemented yet."));
 
         return services.BuildServiceProvider();

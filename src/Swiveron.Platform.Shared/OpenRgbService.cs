@@ -2,10 +2,9 @@ using System.Runtime.Versioning;
 using OpenRGB.NET;
 using Swiveron.Core.Services;
 
-namespace Swiveron.Platform.Linux;
+namespace Swiveron.Platform.Shared;
 
-[SupportedOSPlatform("linux")]
-public partial class LinuxRgbService : IRgbService
+public partial class OpenRgbService : IRgbService
 {
     public ServiceCapability Capability => ServiceCapability.Supported;
 
