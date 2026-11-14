@@ -27,6 +27,8 @@ public static class ServiceRegistration
             services.AddSingleton<IAudioService, WindowsAudioService>();
             services.AddSingleton<IStartupService, WindowsStartupService>();
             services.AddSingleton<IRgbService, OpenRgbService>();
+            services.AddSingleton<IHotkeyService, WindowsHotkeyService>();
+            // services.AddSingleton<IRgbService, OpenRgbService>();
         }
         else if (OperatingSystem.IsLinux())
         {
@@ -34,9 +36,17 @@ public static class ServiceRegistration
             services.AddSingleton<IAudioService, LinuxAudioService>();
             services.AddSingleton<IStartupService, LinuxStartupService>();
             services.AddSingleton<IRgbService, OpenRgbService>();
+            services.AddSingleton<IHotkeyService>(new UnsupportedHotkeyService("Wayland doesn't allow global hotkeys inside apps. You need to bind 'swiveron switch <profile>'."));
+            // services.AddSingleton<IRgbService, OpenRgbService>();
         }
         else if (OperatingSystem.IsMacOS())
         {
+            // services.AddSingleton<IRgbService, OpenRgbService>();
+            // services.AddSingleton<IRgbService, OpenRgbService>();
+            // services.AddSingleton<IRgbService, OpenRgbService>();
+            // services.AddSingleton<IRgbService, OpenRgbService>();
+            // services.AddSingleton<IRgbService, OpenRgbService>();
+            // services.AddSingleton<IRgbService, OpenRgbService>();
             throw new PlatformNotSupportedException("The macOS process launcher has not been written yet.");
         }
 

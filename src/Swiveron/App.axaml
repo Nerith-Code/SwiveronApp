@@ -17,7 +17,7 @@
 
     <TrayIcon.Icons>
         <TrayIcons>
-            <TrayIcon Icon="/Assets/app.ico"
+            <TrayIcon Icon="/Assets/TrayIcon.ico"
                       ToolTipText="Swiveron"
                       Clicked="OnTrayClicked">
                 <TrayIcon.Menu>

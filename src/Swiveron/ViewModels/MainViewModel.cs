@@ -1,12 +1,16 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Swiveron.Core;
 using Swiveron.Core.Config;
+using Swiveron.Core.Hotkeys;
 using Swiveron.Core.Models;
+using Swiveron.Core.Services;
 
 namespace Swiveron.ViewModels;
 
@@ -15,6 +19,8 @@ public partial class MainViewModel : ViewModelBase
     private readonly ConfigStore _store;
     private readonly ProfileSwitcher _switcher;
     private readonly AppConfig _config;
+    private readonly IHotkeyService _hotkeys;
+    private readonly List<IDisposable> _hotkeyRegistrations = new();
 
     public ObservableCollection<ProfileViewModel> Profiles { get; } = new();
 
@@ -23,10 +29,11 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private string _status = "Ready";
 
-    public MainViewModel(ConfigStore store, ProfileSwitcher switcher)
+    public MainViewModel(ConfigStore store, ProfileSwitcher switcher, IHotkeyService hotkeys)
     {
         _store = store;
         _switcher = switcher;
+        _hotkeys = hotkeys;
         _config = _store.Load();
 
         foreach (var profile in _config.Profiles)
@@ -61,6 +68,39 @@ public partial class MainViewModel : ViewModelBase
     }
 
     public AppSettings Settings => _config.Settings;
+
+    public void RegisterHotkeys()
+    {
+        foreach (var registration in _hotkeyRegistrations)
+        {
+            registration.Dispose();
+        }
+        _hotkeyRegistrations.Clear();
+
+        if (!_hotkeys.Capability.IsSupported)
+        {
+            return;
+        }
+
+        var errors = new List<string>();
+        foreach (var vm in Profiles.Where(p => !string.IsNullOrWhiteSpace(p.Profile.Hotkey)))
+        {
+            try
+            {
+                _hotkeyRegistrations.Add(_hotkeys.Register(vm.Profile.Hotkey!, () =>
+                    _ = Dispatcher.UIThread.InvokeAsync(() => ActivateProfileAsync(vm.Profile))));
+            }
+            catch (Exception ex)
+            {
+                errors.Add($"{vm.Name}: {ex.Message}");
+            }
+        }
+
+        if (errors.Count > 0)
+        {
+            Status = string.Join(Environment.NewLine, errors);
+        }
+    }
 
     // Temporary: 
     [RelayCommand]

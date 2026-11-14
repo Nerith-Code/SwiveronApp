@@ -36,6 +36,75 @@ public sealed record Hotkey(HotkeyModifiers Modifiers, string Key)
         }
 
         string[] parts = text.Split('+', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
+        var modifiers = HotkeyModifiers.None;
+        for (int i = 0; i < parts.Length - 1; i++)
+        {
+            HotkeyModifiers modifier = parts[i].ToLowerInvariant() switch
+            {
+                "ctrl" or "control" => HotkeyModifiers.Control,
+                "alt" => HotkeyModifiers.Alt,
+                "shift" => HotkeyModifiers.Shift,
+                "win" or "super" or "meta" => HotkeyModifiers.Super,
+                _ => HotkeyModifiers.None
+            };
+
+            if (modifier == HotkeyModifiers.None)
+            {
+                error = $"'{parts[i]}' is not a modifier (use Ctrl, Alt, Shift or Super/Win).";
+                return false;
+            }
+            if (modifiers.HasFlag(modifier))
+            {
+                error = $"'{parts[i]}' is listed twice.";
+                return false;
+            }
+            modifiers |= modifier;
+        }
+
+        if (modifiers == HotkeyModifiers.None)
+        {
+            error = "A hotkey needs at least one modifier and a key.";
+            return false;
+        }
+
+        if (!TryNormalizeKey(parts[^1], out string? key))
+        {
+            error = $"'{parts[^1]}' is not a supported key.";
+            return false;
+        }
+
+        hotkey = new Hotkey(modifiers, key);
         return true;
+    }
+
+    public override string ToString()
+    {
+        var parts = new List<string>();
+        if (Modifiers.HasFlag(HotkeyModifiers.Control)) parts.Add("Ctrl");
+        if (Modifiers.HasFlag(HotkeyModifiers.Alt)) parts.Add("Alt");
+        if (Modifiers.HasFlag(HotkeyModifiers.Shift)) parts.Add("Shift");
+        if (Modifiers.HasFlag(HotkeyModifiers.Super)) parts.Add("Win");
+        parts.Add(Key);
+        return string.Join('+', parts);
+    }
+
+    private static bool TryNormalizeKey(string raw, [NotNullWhen(true)] out string? key)
+    {
+        key = null;
+
+        if (raw.Length == 1 && char.IsAsciiLetterOrDigit(raw[0]))
+        {
+            key = raw.ToUpperInvariant();
+            return true;
+        }
+        
+        if (raw.Length is 2 or 3 && raw[0] is 'f' or 'F' && int.TryParse(raw.AsSpan(1), out int n) && n is >= 1 and <= 24)
+        {
+            key = "F" + n;
+            return true;
+        }
+
+        return NamedKeys.TryGetValue(raw, out key);
     }
 }
