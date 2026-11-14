@@ -186,22 +186,22 @@ public sealed partial class WindowsHotkeyService : IHotkeyService, IDisposable
         public int ptY;
     }
 
-    [LibraryImport("usr32.dll", SetLastError = true)]
+    [LibraryImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool RegisterHotKey(nint hWnd, int id, uint fsModifiers, uint vk);
 
-    [LibraryImport("usr32.dll", SetLastError = true)]
+    [LibraryImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool UnregisterHotkey(nint hWnd, int id);
 
-    [LibraryImport("usr32.dll", EntryPoint = "GetMessageW", SetLastError = true)]
+    [LibraryImport("user32.dll", EntryPoint = "GetMessageW", SetLastError = true)]
     private static partial int GetMessage(out MSG lpMsg, nint hWnd,uint wMsgFilterMin, uint wMsgFilterMax);
 
-    [LibraryImport("usr32.dll", EntryPoint = "PeekMessageW")]
+    [LibraryImport("user32.dll", EntryPoint = "PeekMessageW")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool PeekMessage(out MSG lpMsg, nint hWnd, uint wMsgFilterMin, uint wMsgFilterMax, uint wRemoveMsg);
 
-    [LibraryImport("usr32.dll", EntryPoint = "PostThreadMessageW")]
+    [LibraryImport("user32.dll", EntryPoint = "PostThreadMessageW")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool PostThreadMessage(uint idThread, uint msg, nuint wParam, nint lParam);
 

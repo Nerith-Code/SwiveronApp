@@ -38,6 +38,8 @@ public partial class App : Application
             _services = ServiceRegistration.Build();
             var viewModel = _services.GetRequiredService<MainViewModel>();
 
+            viewModel.RegisterHotkeys();
+
             _window = new MainWindow { DataContext = viewModel };
             _window.Closing += OnWindowClosing;
             

@@ -52,8 +52,7 @@ public static class ServiceRegistration
 
         // Not implemented yet
         services.AddSingleton<IMonitorService>(new UnsupportedMonitorService("Monitor switching is not implemented yet."));
-        services.AddSingleton<IHotkeyService>(new UnsupportedHotkeyService("Hotkeys are not implemented yet."));
-
+        
         return services.BuildServiceProvider();
     }
 }
