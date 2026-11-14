@@ -15,15 +15,18 @@ public class ProfileSwitcher
     private readonly IAudioService _audio;
     private readonly IMonitorService _monitors;
     private readonly IRgbService _rgb;
+    private readonly IProcessCloser _closer;
 
     public ProfileSwitcher(
         IProcessLauncher launcher,
+        IProcessCloser closer,
         IAudioService audio,
         IMonitorService monitors,
         IRgbService rgb)
     {
         _launcher = launcher;
         _audio = audio;
+        _closer = closer;
         _monitors = monitors;
         _rgb = rgb;
     }
@@ -63,6 +66,11 @@ public class ProfileSwitcher
             if (!string.IsNullOrEmpty(profile.RgbProfileName) && _rgb.Capability.IsSupported)
                 await _rgb.ApplyProfileAsync(profile.RgbProfileName);
         });
+
+        foreach (string name in profile.CloseProcesses.Where(n => !string.IsNullOrWhiteSpace(n)))
+        {
+            await RunStepAsync(result, $"Close '{name}'", () => _closer.CloseAsync(name));
+        }
 
         foreach (var app in profile.Apps.Where(a => a.Enabled))
         {

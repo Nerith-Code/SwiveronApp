@@ -8,6 +8,7 @@ public class Profile
     public string? Hotkey { get; set; }         // e.g. "Ctrl+Alt+1"
 
     public List<AppEntry> Apps { get; set; } = new();
+    public List<string> CloseProcesses { get; set; } = new();
 
     public AudioDevice? AudioOutput { get; set; }
     public AudioDevice? AudioInput { get; set; }
