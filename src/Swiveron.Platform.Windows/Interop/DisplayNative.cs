@@ -35,6 +35,7 @@ internal struct DEVMODE
     public ushort dmLogPixels;
     public uint dmBitsPerPel;
     public uint dmPelsWidth;
+    public uint dmPelsHeight;
     public uint dmDisplayFlags;
     public uint dmDisplayFrequency;
     public uint dmICMMethod;
