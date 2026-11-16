@@ -26,29 +26,29 @@ public static class ServiceRegistration
             services.AddSingleton<IProcessLauncher, WindowsProcessLauncher>();
             services.AddSingleton<IAudioService, WindowsAudioService>();
             services.AddSingleton<IStartupService, WindowsStartupService>();
-            services.AddSingleton<IRgbService, OpenRgbService>();
             services.AddSingleton<IHotkeyService, WindowsHotkeyService>();
-            // services.AddSingleton<IRgbService, OpenRgbService>();
+            // services.AddSingleton<IMonitorService, WindowsMonitorService>();
         }
         else if (OperatingSystem.IsLinux())
         {
             services.AddSingleton<IProcessLauncher, LinuxProcessLauncher>();
             services.AddSingleton<IAudioService, LinuxAudioService>();
             services.AddSingleton<IStartupService, LinuxStartupService>();
-            services.AddSingleton<IRgbService, OpenRgbService>();
             services.AddSingleton<IHotkeyService>(new UnsupportedHotkeyService("Wayland doesn't allow global hotkeys inside apps. You need to bind 'swiveron switch <profile>'."));
-            // services.AddSingleton<IRgbService, OpenRgbService>();
+            // services.AddSingleton<IMonitorService, LinuxMonitorService>();
         }
         else if (OperatingSystem.IsMacOS())
         {
-            // services.AddSingleton<IRgbService, OpenRgbService>();
-            // services.AddSingleton<IRgbService, OpenRgbService>();
-            // services.AddSingleton<IRgbService, OpenRgbService>();
-            // services.AddSingleton<IRgbService, OpenRgbService>();
-            // services.AddSingleton<IRgbService, OpenRgbService>();
-            // services.AddSingleton<IRgbService, OpenRgbService>();
+            // services.AddSingleton<IProcessLauncher, MacOSProcessLauncher>();
+            // services.AddSingleton<IAudioService, MacOSAudioService>();
+            // services.AddSingleton<IStartupService, MacOSStartupService>();
+            // services.AddSingleton<IHotkeyService, MacOSHotkeyService>();
+            // services.AddSingleton<IMonitorService, MacOSMonitorService>();
             throw new PlatformNotSupportedException("The macOS process launcher has not been written yet.");
         }
+
+        services.AddSingleton<IRgbService, OpenRgbService>();
+        services.AddSingleton<IProcessCloser, ProcessCloser>();
 
         // Not implemented yet
         services.AddSingleton<IMonitorService>(new UnsupportedMonitorService("Monitor switching is not implemented yet."));

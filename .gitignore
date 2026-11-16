@@ -13,6 +13,7 @@ TestResults/
 .vscode/
 *.user
 *.suo
+.claude/
 
 # Logs and OS junk
 *.log
