@@ -27,7 +27,7 @@ public static class ServiceRegistration
             services.AddSingleton<IAudioService, WindowsAudioService>();
             services.AddSingleton<IStartupService, WindowsStartupService>();
             services.AddSingleton<IHotkeyService, WindowsHotkeyService>();
-            // services.AddSingleton<IMonitorService, WindowsMonitorService>();
+            services.AddSingleton<IMonitorService, WindowsMonitorService>();
         }
         else if (OperatingSystem.IsLinux())
         {
@@ -36,6 +36,7 @@ public static class ServiceRegistration
             services.AddSingleton<IStartupService, LinuxStartupService>();
             services.AddSingleton<IHotkeyService>(new UnsupportedHotkeyService("Wayland doesn't allow global hotkeys inside apps. You need to bind 'swiveron switch <profile>'."));
             // services.AddSingleton<IMonitorService, LinuxMonitorService>();
+            services.AddSingleton<IMonitorService>(new UnsupportedMonitorService("Monitor switching isn't implemented on Linux yet."));
         }
         else if (OperatingSystem.IsMacOS())
         {
@@ -49,9 +50,6 @@ public static class ServiceRegistration
 
         services.AddSingleton<IRgbService, OpenRgbService>();
         services.AddSingleton<IProcessCloser, ProcessCloser>();
-
-        // Not implemented yet
-        services.AddSingleton<IMonitorService>(new UnsupportedMonitorService("Monitor switching is not implemented yet."));
         
         return services.BuildServiceProvider();
     }

@@ -24,7 +24,7 @@ public sealed record Hotkey(HotkeyModifiers Modifiers, string Key)
             ? hotkey
             : throw new FormatException(error);
     
-    public static bool TryParse(string? text, [NotNullWhen(true)] out Hotkey hotkey, [NotNullWhen(false)] out string? error)
+    public static bool TryParse(string? text, [NotNullWhen(true)] out Hotkey? hotkey, [NotNullWhen(false)] out string? error)
     {
         hotkey = null;
         error = null;

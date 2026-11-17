@@ -4,8 +4,8 @@ public class Profile
 {
     public Guid Id { get; init; } = Guid.NewGuid();
     public string Name { get; set; } = "";
-    public string? Color { get; set; }          // hex like "#00E5FF", for the profile chip
-    public string? Hotkey { get; set; }         // e.g. "Ctrl+Alt+1"
+    public string? Color { get; set; }
+    public string? Hotkey { get; set; }
 
     public List<AppEntry> Apps { get; set; } = new();
     public List<string> CloseProcesses { get; set; } = new();

@@ -50,6 +50,7 @@ public partial class App : Application
             _ipc = new IpcServer(
                 IpcDefaults.PipeName,
                 command => Dispatcher.UIThread.InvokeAsync(() =>  HandleIpcAsync(viewModel, command)));
+            _ipc.Start();
         }
 
         base.OnFrameworkInitializationCompleted();
@@ -65,7 +66,10 @@ public partial class App : Application
             
             case "list":
                 return string.Join(", ", viewModel.Profiles.Select(p => p.Name));
-            
+            case "capture-monitors":
+                if (string.IsNullOrWhiteSpace(command.Argument))
+                    return "error: usage: capture-monitors <name>";
+                return await viewModel.CaptureMonitorLayoutAsync(command.Argument);
             case "switch":
                 if (string.IsNullOrWhiteSpace(command.Argument))
                     return "error: usage: switch <profile>";

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -20,6 +21,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly ProfileSwitcher _switcher;
     private readonly AppConfig _config;
     private readonly IHotkeyService _hotkeys;
+    private readonly IMonitorService _monitors;
     private readonly List<IDisposable> _hotkeyRegistrations = new();
 
     public ObservableCollection<ProfileViewModel> Profiles { get; } = new();
@@ -29,11 +31,12 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private string _status = "Ready";
 
-    public MainViewModel(ConfigStore store, ProfileSwitcher switcher, IHotkeyService hotkeys)
+    public MainViewModel(ConfigStore store, ProfileSwitcher switcher, IHotkeyService hotkeys, IMonitorService monitors)
     {
         _store = store;
         _switcher = switcher;
         _hotkeys = hotkeys;
+        _monitors = monitors;
         _config = _store.Load();
 
         foreach (var profile in _config.Profiles)
@@ -102,7 +105,19 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
-    // Temporary: 
+    // Temporary:
+    public async Task<string> CaptureMonitorLayoutAsync(string name)
+    {
+        MonitorLayout layout = await _monitors.GetCurrentLayoutAsync();
+        layout.Name = name;
+        _config.MonitorLayouts.Add(layout);
+        _store.Save(_config);
+
+        string message = $"saved '{name}' ({layout.Monitors.Count} monitor(s)), id {layout.Id}";
+        Status = message;
+        return "ok: " + message;
+    }
+
     [RelayCommand]
     private void AddTestProfile()
     {

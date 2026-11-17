@@ -11,8 +11,6 @@
 
     <Application.Styles>
         <FluentTheme />
-
-        <!--         Styles go here           -->
     </Application.Styles>
 
     <TrayIcon.Icons>

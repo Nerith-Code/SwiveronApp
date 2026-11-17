@@ -54,7 +54,7 @@ public sealed partial class WindowsHotkeyService : IHotkeyService, IDisposable
             else
             {
                 string reason = new Win32Exception(Marshal.GetLastWin32Error()).Message;
-                result.SetException(new InvalidOperationException("$Could not register {parsed}: {reason}"));
+                result.SetException(new InvalidOperationException($"Could not register {parsed}: {reason}"));
             }
         });
 
