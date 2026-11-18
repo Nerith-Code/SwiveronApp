@@ -36,7 +36,7 @@ public static class ServiceRegistration
             services.AddSingleton<IStartupService, LinuxStartupService>();
             services.AddSingleton<IHotkeyService>(new UnsupportedHotkeyService("Wayland doesn't allow global hotkeys inside apps. You need to bind 'swiveron switch <profile>'."));
             // services.AddSingleton<IMonitorService, LinuxMonitorService>();
-            services.AddSingleton<IMonitorService>(new UnsupportedMonitorService("Monitor switching isn't implemented on Linux yet."));
+            services.AddSingleton<IMonitorService>(CreateLinuxMonitorService());
         }
         else if (OperatingSystem.IsMacOS())
         {
@@ -52,5 +52,24 @@ public static class ServiceRegistration
         services.AddSingleton<IProcessCloser, ProcessCloser>();
         
         return services.BuildServiceProvider();
+    }
+
+    private static IMonitorService CreateLinuxMonitorService()
+    {
+        string desktop = Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP") ?? "";
+
+        if (desktop.Contains("Hyprland", StringComparison.OrdinalIgnoreCase))
+        {
+            return new HyprlandMonitorService();
+        }
+
+        if (desktop.Contains("KDE", StringComparison.OrdinalIgnoreCase))
+        {
+            return new KdeMonitorService();
+        }
+
+        return new UnsupportedMonitorService(
+            $"Monitor switching isn't supported on '{(desktop.Length > 0 ? desktop : "this desktop")}' yet " +
+            "(supported: Hyprland, KDE Plasma).");
     }
 }

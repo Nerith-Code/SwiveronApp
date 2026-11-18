@@ -7,10 +7,9 @@ namespace Swiveron.Platform.Linux;
 
 public class LinuxAudioService : IAudioService
 {
-    public ServiceCapability Capability { get; } = IsOnPath("pactl")
+    public ServiceCapability Capability { get; } = ProgramLookup.IsOnPath("pactl")
         ? ServiceCapability.Supported
-        : ServiceCapability.Unsupported(
-            "pactl was not found. Installit (package libpulse on Arch, 'pulseaudio-utils' on Debian/Ubuntu).");
+        : ServiceCapability.Unsupported("pactl was not found. Install it (package libpulse on Arch, 'pulseaudio-utils' on Debian/Ubuntu).");
 
     public Task<IReadOnlyList<AudioDevice>> GetOutputDevicesAsync() => ListAsync("sinks");
     public Task<IReadOnlyList<AudioDevice>> GetInputDevicesAsync() => ListAsync("sources");
@@ -55,12 +54,6 @@ public class LinuxAudioService : IAudioService
         var result = await CommandRunner.RunAsync("paclt", new[] { command, device.Id});
 
         if (!result.Success)
-            throw new InvalidOperationException(
-                $"Could not switch to '{device.FriendlyName}': {result.StdErr.Trim()}");
+            throw new InvalidOperationException($"Could not switch to '{device.FriendlyName}': {result.StdErr.Trim()}");
     }
-
-    private static bool IsOnPath(string program) =>
-        (Environment.GetEnvironmentVariable("PATH") ?? "")
-            .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
-            .Any(directory => File.Exists(Path.Combine(directory, program)));
 }
