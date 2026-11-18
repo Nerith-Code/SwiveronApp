@@ -70,7 +70,7 @@ public class KdeMonitorService : IMonitorService
 
             if (!config.Enabled)
             {
-                arguments.Add($"{prefix}.enable");
+                arguments.Add($"{prefix}.disable");
                 continue;
             }
 
