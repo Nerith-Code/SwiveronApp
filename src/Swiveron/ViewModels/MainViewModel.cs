@@ -26,10 +26,17 @@ public partial class MainViewModel : ViewModelBase
 
     public ObservableCollection<ProfileViewModel> Profiles { get; } = new();
 
+    public bool HasProfiles => Profiles.Count > 0;
+
+    public AppSettings Settings => _config.Settings;
+
     // Observable properties
     
     [ObservableProperty]
     private string _status = "Ready";
+
+    [ObservableProperty]
+    private bool _isBusy; 
 
     public MainViewModel(ConfigStore store, ProfileSwitcher switcher, IHotkeyService hotkeys, IMonitorService monitors)
     {
@@ -39,23 +46,63 @@ public partial class MainViewModel : ViewModelBase
         _monitors = monitors;
         _config = _store.Load();
 
+        Profiles.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasProfiles));
+
         foreach (var profile in _config.Profiles)
-            Profiles.Add(new ProfileViewModel(profile, ActivateProfileAsync));
+            Profiles.Add(CreateViewModel(profile));
+    }
+
+    partial void OnIsBusyChanged(bool value)
+    {
+        foreach (var profile in Profiles)
+        {
+            profile.CanApply = !value;
+        }
+    }
+
+    private ProfileViewModel CreateViewModel(Profile profile) => new (profile, ActivateProfileAsync, ToggleExpanded) { CanApply = !IsBusy};
+
+    private void ToggleExpanded(ProfileViewModel target)
+    {
+        bool open = !target.IsExpanded;
+
+        foreach (var profile in Profiles)
+        {
+            profile.IsExpanded = false;
+        }
+
+        target.IsExpanded = open;
     }
 
     private async Task ActivateProfileAsync(Profile profile) => await RunSwitchAsync(profile);
 
     private async Task<SwitchResult> RunSwitchAsync(Profile profile)
     {
+        if (IsBusy)
+        {
+            var busy = new SwitchResult();
+            busy.Errors.Add("A switch is already in progress!");
+            return busy;
+        }
+
+        IsBusy = true;
         Status = $"Switching to {profile.Name}...";
+        
+        try
+        {
+            var result = await _switcher.SwitchToAsync(profile, _config.MonitorLayouts);
 
-        var result = await _switcher.SwitchToAsync(profile, _config.MonitorLayouts);
+            Status = result.Success
+                ? $"Switched to {profile.Name}"
+                : string.Join(Environment.NewLine, result.Errors);
 
-        Status = result.Success
-            ? $"Switched to {profile.Name}"
-            : string.Join(Environment.NewLine, result.Errors);
+            return result;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
 
-        return result;
     }
 
     public async Task<string> SwitchByNameAsync(string name)
@@ -70,7 +117,27 @@ public partial class MainViewModel : ViewModelBase
         return result.Success ? "ok" : "error: " + string.Join("; ", result.Errors);
     }
 
-    public AppSettings Settings => _config.Settings;
+    [RelayCommand]
+    private void NewProfile()
+    {
+        string name = "New Profile";
+        int number = 2;
+        while (Profiles.Any(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)))
+        {
+            name = $"New profile {number++}";
+        }
+
+        var profile = new Profile { Name = name };
+        _config.Profiles.Add(profile);
+        _store.Save(_config);
+
+        var viewModel = CreateViewModel(profile);
+        Profiles.Add(viewModel);
+        ToggleExpanded(viewModel);
+    }
+
+    [RelayCommand]
+    private void OpenSettings() => Status = "The settings window has not been built yet.";
 
     public void RegisterHotkeys()
     {
@@ -116,20 +183,5 @@ public partial class MainViewModel : ViewModelBase
         string message = $"saved '{name}' ({layout.Monitors.Count} monitor(s)), id {layout.Id}";
         Status = message;
         return "ok: " + message;
-    }
-
-    [RelayCommand]
-    private void AddTestProfile()
-    {
-        var profile = new Profile { Name = $"Test {Profiles.Count + 1}" };
-        profile.Apps.Add(new AppEntry
-        {
-            Name = "Test app",
-            Path = OperatingSystem.IsWindows() ? "notepad.exe" : "dolphin"
-        });
-
-        _config.Profiles.Add(profile);
-        _store.Save(_config);
-        Profiles.Add(new ProfileViewModel(profile, ActivateProfileAsync));
     }
 }

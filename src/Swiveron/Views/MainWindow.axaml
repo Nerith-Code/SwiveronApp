@@ -10,24 +10,114 @@
         Title="Swiveron"
         Background="#0B0E10">
 
-    <DockPanel Margin="12">
-        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}"
-                    TextWrapping="Wrap" Margin="0,8,0,0" />
-        <Button DockPanel.Dock="Bottom" Content="Add test profile"
-                Command="{Binding AddTestProfileCommand}" Margin="0,8,0,0" />
-        <ListBox ItemsSource="{Binding Profiles}">
-            <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="vm:ProfileViewModel">
-                    <Button Command="{Binding ActivateCommand}"
-                            HorizontalAlignment="Stretch"
-                            HorizontalContentAlignment="Left">
-                        <StackPanel>
-                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                            <TextBlock Text="{Binding Summary}" Opacity="0.7" />
-                        </StackPanel>
-                    </Button>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
+    <Window.Styles>
+        <Style Selector="Button.Accent">
+            <Setter Property="Background" Value="{DynamicResource SwAccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SwAccentTextBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="16,7" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SwAccentHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SwAccentTextBrush}" />
+        </Style>
+        <Style Selector="Button.accent:disabled">
+            <Setter Property="Opacity" Value="0.4" />
+        </Style>
+
+        <Style Selector="Button.flat">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource SwTextBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Button.flat:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SwSurfaceHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SwTextBrush}" />
+        </Style>
+        <Style Selector="Button.flat:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SwSurfaceHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SwTextBrush}" />
+        </Style>
+    </Window.Styles>
+
+    <DockPanel Margin="16">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,14">
+            <TextBlock Text="Swiveron" FontSize="22" FontWeight="Bold"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource SwTextBrush}" />
+            <Button Grid.Column="1" Classes="accent" Content="+ New profile"
+                    Command="{Binding NewProfileCommand}" Margin="0,0,8,0" />
+            <Button Grid.Column="2" Classes="flat" Content="⚙" FontSize="18"
+                    Command="{Binding OpenSettingsCommand}"
+                    ToolTip.Tip="Settings" />
+        </Grid>
+
+        <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="0,12,0,0">
+            <ProgressBar IsIndeterminate="True" Height="3"
+                         IsVisible="{Binding IsBusy}"
+                         Foreground="{DynamicResource SwAccentBrush}" />
+            <TextBlock Text="{Binding Status}" TextWrapping="Wrap"
+                       Foreground="{DynamicResource SwTextSecondaryBrush}" />
+        </StackPanel>
+
+        <Grid>
+            <StackPanel IsVisible="{Binding !HasProfiles}"
+                        VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6">
+                <TextBlock Text="No profiles yet" FontSize="18" HorizontalAlignment="Center"
+                           Foreground="{DynamicResource SwTextBrush}" />
+                <TextBlock Text="Click '+ New profile' to create one."
+                           Foreground="{DynamicResource SwTextSecondaryBrush}" />
+            </StackPanel>
+
+            <ScrollViewer>
+                <ItemsControl ItemsSource="{Binding Profiles}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ProfileViewModel">
+                            <Border Background="{DynamicResource SwSurfaceBrush}"
+                                    CornerRadius="12" Margin="0,0,0,10" ClipToBounds="True">
+                                <StackPanel>
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Button Classes="flat"
+                                                Command="{Binding ToggleExpandedCommand}"
+                                                HorizontalAlignment="Stretch"
+                                                HorizontalContentAlignment="Stretch"
+                                                Padding="16,12">
+                                            <Grid ColumnDefinitions="Auto,*">
+                                                <Grid Width="24" VerticalAlignment="Center">
+                                                    <TextBlock Text="▸" IsVisible="{Binding !IsExpanded}"
+                                                               Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                                                    <TextBlock Text="▾" IsVisible="{Binding !IsExpanded}"
+                                                               Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                                                </Grid>
+                                                <StackPanel Grid.Column="1" Spacing="2">
+                                                    <TextBlock Text="{Binding Name}" FontSize="16"
+                                                               FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                                               Foreground="{DynamicResource SwTextBrush}" />
+                                                    <TextBlock Text="{Binding Summary}" FontSize="12"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Button>
+
+                                        <Button Grid.Column="1" Classes="accent" Content="Apply"
+                                                Command="{Binding ActivateCommand}"
+                                                IsEnabled="{Binding CanApply}"
+                                                VerticalAlignment="Center" Margin="8,0,16,0" />
+                                    </Grid>
+
+                                    <Border IsVisible="{Binding IsExpanded}" Padding="16,4,16,16">
+                                        <TextBlock Text="The profile editor goes here."
+                                                   Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
     </DockPanel>
 </Window>

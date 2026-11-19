@@ -9,6 +9,35 @@
         <local:ViewLocator />
     </Application.DataTemplates>
 
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="SwBackgroundBrush" Color="#062428" />
+                    <SolidColorBrush x:Key="SwSurfaceBrush" Color="#073E46" />
+                    <SolidColorBrush x:Key="SwSurfaceHoverBrush" Color="#0A5059" />
+                    <SolidColorBrush x:Key="SwAccentBrush" Color="#00E5FF" />
+                    <SolidColorBrush x:Key="SwAccentHoverBrush" Color="#5CF0FF" />
+                    <SolidColorBrush x:Key="SwAccentTextBrush" Color="#031519" />
+                    <SolidColorBrush x:Key="SwTextBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="SwTextSecondaryBrush" Color="#9CC3C9" />
+                </ResourceDictionary>
+
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="SwBackgroundBrush" Color="#EEF6F7" />
+                    <SolidColorBrush x:Key="SwSurfaceBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="SwSurfaceHoverBrush" Color="#DDEEF1" />
+                    <SolidColorBrush x:Key="SwAccentBrush" Color="#00B8D4" />
+                    <SolidColorBrush x:Key="SwAccentHoverBrush" Color="#00A0B8" />
+                    <SolidColorBrush x:Key="SwAccentTextBrush" Color="#031519" />
+                    <SolidColorBrush x:Key="SwTextBrush" Color="#0A2A30" />
+                    <SolidColorBrush x:Key="SwTextSecondaryBrush" Color="#4C6E75" />                    
+                </ResourceDictionary>
+
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
     <Application.Styles>
         <FluentTheme />
     </Application.Styles>
