@@ -6,12 +6,11 @@ namespace Swiveron;
 
 sealed class Program
 {
-    // Initialization code. Don't use any Avalonia, third-party APIs or any
-    // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
-    // yet and stuff might break.
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length > 0 && !args[0].StartsWith("--")) return RunCommandLine(args);
+
         bool trayLaunch = Array.IndexOf(args, "--tray") >= 0;
         
         string? existing = IpcClient

@@ -70,6 +70,11 @@ public partial class App : Application
                 if (string.IsNullOrWhiteSpace(command.Argument))
                     return "error: usage: capture-monitors <name>";
                 return await viewModel.CaptureMonitorLayoutAsync(command.Argument);
+            case "rgb-profiles":
+            {
+                var rgb = _services!.GetRequiredService<IRgbService>();
+                return string.Join(", ", await rgb.GetProfileNamesAsync());
+            }
             case "switch":
                 if (string.IsNullOrWhiteSpace(command.Argument))
                     return "error: usage: switch <profile>";

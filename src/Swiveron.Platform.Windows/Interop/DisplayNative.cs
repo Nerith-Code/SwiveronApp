@@ -61,6 +61,7 @@ internal static class DisplayNative
     public const uint DM_PELSWIDTH = 0x80000;
     public const uint DM_PELSHEIGHT = 0x100000;
     public const uint DM_DISPLAYFREQUENCY = 0x400000;
+    public const uint DM_BITSPERPEL = 0x40000;
 
     public const uint CDS_UPDATEREGISTRY = 0x1;
     public const uint CDS_SET_PRIMARY = 0x10;

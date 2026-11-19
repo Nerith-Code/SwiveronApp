@@ -111,6 +111,10 @@ public partial class WindowsMonitorService : IMonitorService
             mode.dmPositionY = target.Config.Y - primary.Config.Y;
             mode.dmFields |= DM_POSITION;
 
+            if (mode.dmBitsPerPel == 0)
+                mode.dmBitsPerPel = 32;
+            mode.dmFields |= DM_BITSPERPEL;
+
             if (target.Config.Width > 0 && target.Config.Height > 0)
             {
                 mode.dmPelsWidth = (uint)target.Config.Width;
@@ -129,6 +133,10 @@ public partial class WindowsMonitorService : IMonitorService
             {
                 flags |= CDS_SET_PRIMARY;
             }
+
+            Console.Error.WriteLine(
+                $"{target.Display.AdapterName}: {mode.dmPelsWidth}x{mode.dmPelsHeight} @{mode.dmDisplayFrequency}Hz " +
+                $"bpp={mode.dmBitsPerPel} pos={mode.dmPositionX},{mode.dmPositionY} fields=0x{mode.dmFields:X}");
 
             Check(ChangeDisplaySettingsEx(target.Display.AdapterName, ref mode, IntPtr.Zero, flags, IntPtr.Zero), target.Display.Name);
         }
