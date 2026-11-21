@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Swiveron.App"
              xmlns:local="using:Swiveron"
+             xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              RequestedThemeVariant="Default">
              <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
 
@@ -16,6 +17,7 @@
                     <SolidColorBrush x:Key="SwBackgroundBrush" Color="#062428" />
                     <SolidColorBrush x:Key="SwSurfaceBrush" Color="#073E46" />
                     <SolidColorBrush x:Key="SwSurfaceHoverBrush" Color="#0A5059" />
+                    <SolidColorBrush x:Key="SwBorderBrush" Color="#14606B" />
                     <SolidColorBrush x:Key="SwAccentBrush" Color="#00E5FF" />
                     <SolidColorBrush x:Key="SwAccentHoverBrush" Color="#5CF0FF" />
                     <SolidColorBrush x:Key="SwAccentTextBrush" Color="#031519" />
@@ -27,6 +29,7 @@
                     <SolidColorBrush x:Key="SwBackgroundBrush" Color="#EEF6F7" />
                     <SolidColorBrush x:Key="SwSurfaceBrush" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="SwSurfaceHoverBrush" Color="#DDEEF1" />
+                    <SolidColorBrush x:Key="SwBorderBrush" Color="#C3DCE1" />
                     <SolidColorBrush x:Key="SwAccentBrush" Color="#00B8D4" />
                     <SolidColorBrush x:Key="SwAccentHoverBrush" Color="#00A0B8" />
                     <SolidColorBrush x:Key="SwAccentTextBrush" Color="#031519" />
@@ -40,6 +43,55 @@
 
     <Application.Styles>
         <FluentTheme />
+        <mi:MaterialIconStyles />
+
+        <Style Selector="Button.accent">
+            <Setter Property="Background" Value="{DynamicResource SwAccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SwAccentTextBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SwAccentHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SwAccentTextBrush}" />
+        </Style>
+        <Style Selector="Button.accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SwAccentHoverBrush}" />
+            <Setter Property="RenderTransform" Value="{DynamicResource SwAccentTextBrush}" />
+        </Style>
+        <Style Selector="Button.accent:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Opacity" Value="0.4" />
+        </Style>
+
+        <Style Selector="Button.flat">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource SwTextBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SwSurfaceHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SwTextBrush}" />
+        </Style>
+        <Style Selector="Button.accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SwSurfaceHoverBrush}" />
+            <Setter Property="RenderTransform" Value="{DynamicResource SwTextBrush}" />
+        </Style>
+
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{DynamicResource SwSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SwBorderBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Button.flat:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SwSurfaceHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SwTextBrush}" />
+        </Style>
+        <Style Selector="Button.flat:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            
+        </Style>
     </Application.Styles>
 
     <TrayIcon.Icons>
