@@ -70,27 +70,42 @@
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="CornerRadius" Value="8" />
         </Style>
-        <Style Selector="Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource SwSurfaceHoverBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource SwTextBrush}" />
-        </Style>
-        <Style Selector="Button.accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource SwSurfaceHoverBrush}" />
-            <Setter Property="RenderTransform" Value="{DynamicResource SwTextBrush}" />
-        </Style>
-
-        <Style Selector="Border.card">
-            <Setter Property="Background" Value="{DynamicResource SwSurfaceBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource SwBorderBrush}" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="CornerRadius" Value="8" />
-        </Style>
         <Style Selector="Button.flat:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource SwSurfaceHoverBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource SwTextBrush}" />
         </Style>
         <Style Selector="Button.flat:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            
+            <Setter Property="Background" Value="{DynamicResource SwSurfaceHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SwTextBrush}" />
+        </Style>
+
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{DynamicResource SwSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SwBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="BoxShadow" Value="0 2 10 0 #18000000" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.15" />
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.card:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource SwAccentBrush}" />
+        </Style>
+
+        <Style Selector="mi|MaterialIcon.chevron">
+            <Setter Property="RenderTransform" Value="rotate(0deg)" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="mi|MaterialIcon.chevron.open">
+            <Setter Property="RenderTransform" Value="rotate(90deg)" />
         </Style>
     </Application.Styles>
 
