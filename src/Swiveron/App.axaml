@@ -3,7 +3,7 @@
              x:Class="Swiveron.App"
              xmlns:local="using:Swiveron"
              xmlns:mi="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
-             RequestedThemeVariant="Default">
+             RequestedThemeVariant="Light">
              <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
 
     <Application.DataTemplates>
@@ -58,7 +58,7 @@
         </Style>
         <Style Selector="Button.accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource SwAccentHoverBrush}" />
-            <Setter Property="RenderTransform" Value="{DynamicResource SwAccentTextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SwAccentTextBrush}" />
         </Style>
         <Style Selector="Button.accent:disabled /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Opacity" Value="0.4" />

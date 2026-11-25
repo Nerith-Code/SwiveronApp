@@ -9,7 +9,7 @@
         x:DataType="vm:MainViewModel"
         Icon="/Assets/app.ico"
         Title="Swiveron"
-        Background="#0B0E10">
+        Background="{DynamicResource SwBackgroundBrush}">
 
     <DockPanel Margin="20">
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,18">
@@ -93,8 +93,13 @@
                                     </Grid>
 
                                     <Border IsVisible="{Binding IsExpanded}" Padding="16,4,16,16">
-                                        <TextBlock Text="The profile editor goes here."
-                                                   Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                                        <StackPanel Spacing="14">
+                                            <StackPanel Spacing="4">
+                                                <TextBlock Text="Name" FontSize="12"
+                                                           Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                                                <TextBox Text="{Binding Name}" PlaceholderText="Profile Name" />
+                                            </StackPanel>
+                                        </StackPanel>
                                     </Border>
                                 </StackPanel>
                             </Border>

@@ -22,7 +22,9 @@ public partial class MainViewModel : ViewModelBase
     private readonly AppConfig _config;
     private readonly IHotkeyService _hotkeys;
     private readonly IMonitorService _monitors;
+    private readonly IAudioService _audio;
     private readonly List<IDisposable> _hotkeyRegistrations = new();
+    private CancellationTokenSource? _saveCts;
 
     public ObservableCollection<ProfileViewModel> Profiles { get; } = new();
 
@@ -38,12 +40,13 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isBusy; 
 
-    public MainViewModel(ConfigStore store, ProfileSwitcher switcher, IHotkeyService hotkeys, IMonitorService monitors)
+    public MainViewModel(ConfigStore store, ProfileSwitcher switcher, IHotkeyService hotkeys, IMonitorService monitors, IAudioService audio)
     {
         _store = store;
         _switcher = switcher;
         _hotkeys = hotkeys;
         _monitors = monitors;
+        _audio = audio;
         _config = _store.Load();
 
         Profiles.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasProfiles));
@@ -60,7 +63,34 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
-    private ProfileViewModel CreateViewModel(Profile profile) => new (profile, ActivateProfileAsync, ToggleExpanded) { CanApply = !IsBusy};
+    private async void QueueSave(Profile _)
+    {
+        _saveCts?.Cancel();
+        _saveCts = new CancellationTokenSource();
+        var token = _saveCts.Token;
+
+        try
+        {
+            await Task.Delay(500, token);
+            _store.Save(_config);
+        }
+        catch (OperationCanceledException)
+        {
+            
+        }
+        catch (Exception ex)
+        {
+            Status = $"Could not save profiles: {ex.Message}";
+        }
+    }
+
+    public void SaveNow()
+    {
+        _saveCts?.Cancel();
+        _store.Save(_config);
+    }
+
+    private ProfileViewModel CreateViewModel(Profile profile) => new (profile, ActivateProfileAsync, ToggleExpanded, QueueSave) { CanApply = !IsBusy};
 
     private void ToggleExpanded(ProfileViewModel target)
     {
@@ -72,6 +102,27 @@ public partial class MainViewModel : ViewModelBase
         }
 
         target.IsExpanded = open;
+    }
+
+    public async Task RefreshAudioAsync()
+    {
+        try
+        {
+            var capability = _audio.Capability;
+            if (!capability.IsSupported)
+            {
+                foreach (var p in Profiles) p.SetAudioUnavailable(capability.Note);
+                return;
+            }
+
+            var outputs = await _audio.GetOutputDevicesAsync();
+            var inputs = await _audio.GetInputDevicesAsync();
+            foreach (var p in Profiles) p.SetAudioDevices(outputs, inputs);
+        }
+        catch (Exception ex)
+        {
+            Status = $"Couldn't list audio devices: {ex.Message}";
+        }
     }
 
     private async Task ActivateProfileAsync(Profile profile) => await RunSwitchAsync(profile);
