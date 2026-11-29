@@ -5,6 +5,7 @@ using Swiveron.Core.Config;
 using Swiveron.Core.Models;
 using Swiveron.Core.Services;
 using Swiveron.Platform.Linux;
+using Swiveron.Platform.MacOS;
 using Swiveron.Platform.Shared;
 using Swiveron.Platform.Windows;
 using Swiveron.ViewModels;
@@ -35,17 +36,20 @@ public static class ServiceRegistration
             services.AddSingleton<IAudioService, LinuxAudioService>();
             services.AddSingleton<IStartupService, LinuxStartupService>();
             services.AddSingleton<IHotkeyService>(new UnsupportedHotkeyService("Wayland doesn't allow global hotkeys inside apps. You need to bind 'swiveron switch <profile>'."));
-            // services.AddSingleton<IMonitorService, LinuxMonitorService>();
-            services.AddSingleton<IMonitorService>(CreateLinuxMonitorService());
+            services.AddSingleton(CreateLinuxMonitorService());
         }
         else if (OperatingSystem.IsMacOS())
         {
-            // services.AddSingleton<IProcessLauncher, MacOSProcessLauncher>();
-            // services.AddSingleton<IAudioService, MacOSAudioService>();
-            // services.AddSingleton<IStartupService, MacOSStartupService>();
+            services.AddSingleton<IProcessLauncher, MacOSProcessLauncher>();
+            services.AddSingleton<IAudioService, MacOSAudioService>();
+            services.AddSingleton<IStartupService, MacOSStartupService>();
             // services.AddSingleton<IHotkeyService, MacOSHotkeyService>();
             // services.AddSingleton<IMonitorService, MacOSMonitorService>();
-            throw new PlatformNotSupportedException("The macOS process launcher has not been written yet.");
+            services.AddSingleton<IHotkeyService>(new UnsupportedHotkeyService(
+                "Global hotkeys aren't implemented on macOS yet. Bind 'swiveron switch <profile>' from Shortcuts or Hammerspoon."));
+            services.AddSingleton<IMonitorService>(new UnsupportedMonitorService(
+                "Monitor switching isn't implemented on macOS yet."));
+            // throw new PlatformNotSupportedException("The macOS process launcher has not been written yet.");
         }
 
         services.AddSingleton<IRgbService, OpenRgbService>();

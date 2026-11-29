@@ -111,7 +111,7 @@ public partial class MainViewModel : ViewModelBase
             var capability = _audio.Capability;
             if (!capability.IsSupported)
             {
-                foreach (var p in Profiles) p.SetAudioUnavailable(capability.Note);
+                foreach (var p in Profiles) p.SetAudioUnavailable(capability.Reason);
                 return;
             }
 
