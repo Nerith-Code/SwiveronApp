@@ -96,6 +96,9 @@ public partial class MainViewModel : ViewModelBase
     {
         bool open = !target.IsExpanded;
 
+        target.IsExpanded = open;
+        if (open) _ = RefreshAudioAsync();
+
         foreach (var profile in Profiles)
         {
             profile.IsExpanded = false;

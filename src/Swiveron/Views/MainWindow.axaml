@@ -99,6 +99,44 @@
                                                            Foreground="{DynamicResource SwTextSecondaryBrush}" />
                                                 <TextBox Text="{Binding Name}" PlaceholderText="Profile Name" />
                                             </StackPanel>
+
+                                            <StackPanel Spacing="6" IsEnabled="{Binding AudioSupported}">
+                                                <TextBlock Text="Audio" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource SwTextBrush}" />
+                                                <TextBlock Text="{Binding AudioNote}" FontSize="12" TextWrapping="Wrap"
+                                                           IsVisible="{Binding AudioNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                           Foreground="{DynamicResource SwTextSecondaryBrush}" />
+
+                                                <Grid ColumnDefinitions="*,12,*">
+                                                    <StackPanel Spacing="4">
+                                                        <TextBlock Text="Output" FontSize="12"
+                                                                   Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                                                        <ComboBox ItemsSource="{Binding OutputChoices}"
+                                                                  SelectedItem="{Binding SelectedOutput}"
+                                                                  HorizontalAlignment="Stretch">
+                                                            <ComboBox.ItemTemplate>
+                                                                <DataTemplate x:DataType="vm:AudioChoice">
+                                                                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                                                                </DataTemplate>
+                                                            </ComboBox.ItemTemplate>
+                                                        </ComboBox>
+                                                    </StackPanel>
+
+                                                    <StackPanel Grid.Column="2" Spacing="4">
+                                                        <TextBlock Text="Input" FontSize="12"
+                                                                   Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                                                        <ComboBox ItemsSource="{Binding InputChoices}"
+                                                                  SelectedItem="{Binding SelectedInput}"
+                                                                  HorizontalAlignment="Stretch">
+                                                            <ComboBox.ItemTemplate>
+                                                                <DataTemplate x:DataType="vm:AudioChoice">
+                                                                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                                                                </DataTemplate>
+                                                            </ComboBox.ItemTemplate>
+                                                        </ComboBox>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </StackPanel>
                                         </StackPanel>
                                     </Border>
                                 </StackPanel>
