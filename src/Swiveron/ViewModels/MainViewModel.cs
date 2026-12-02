@@ -23,6 +23,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly IHotkeyService _hotkeys;
     private readonly IMonitorService _monitors;
     private readonly IAudioService _audio;
+    private readonly IHotkeyService _hotkey;
     private readonly List<IDisposable> _hotkeyRegistrations = new();
     private CancellationTokenSource? _saveCts;
 
@@ -40,13 +41,20 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isBusy; 
 
-    public MainViewModel(ConfigStore store, ProfileSwitcher switcher, IHotkeyService hotkeys, IMonitorService monitors, IAudioService audio)
+    public MainViewModel(
+        ConfigStore store, 
+        ProfileSwitcher switcher, 
+        IHotkeyService hotkeys, 
+        IMonitorService monitors, 
+        IAudioService audio,
+        IHotkeyService hotkey)
     {
         _store = store;
         _switcher = switcher;
         _hotkeys = hotkeys;
         _monitors = monitors;
         _audio = audio;
+        _hotkey = hotkey;
         _config = _store.Load();
 
         Profiles.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasProfiles));
@@ -90,7 +98,30 @@ public partial class MainViewModel : ViewModelBase
         _store.Save(_config);
     }
 
-    private ProfileViewModel CreateViewModel(Profile profile) => new (profile, ActivateProfileAsync, ToggleExpanded, QueueSave) { CanApply = !IsBusy};
+    private ProfileViewModel CreateViewModel(Profile profile)
+    {
+        var vm = new ProfileViewModel(
+            profile, 
+            ActivateProfileAsync, 
+            ToggleExpanded, 
+            QueueSave, 
+            CaptureLayoutForAsync,
+            RegisterHotkeys,
+            IsHotkeyTaken)
+        {
+            CanApply = !IsBusy
+        };
+
+        vm.SetMonitorLayouts(_config.MonitorLayouts);
+
+        var capability = _monitors.Capability;
+        if (!capability.IsSupported)
+        {
+            vm.SetMonitorsUnavailable(capability.Reason);
+        }
+
+        return vm;
+    }
 
     private void ToggleExpanded(ProfileViewModel target)
     {
@@ -127,6 +158,40 @@ public partial class MainViewModel : ViewModelBase
             Status = $"Couldn't list audio devices: {ex.Message}";
         }
     }
+
+    private async Task CaptureLayoutForAsync(ProfileViewModel target)
+    {
+        try
+        {
+            MonitorLayout layout = await _monitors.GetCurrentLayoutAsync();
+
+            string baseName = $"{target.Name} layout";
+            string name = baseName;
+            int number = 2;
+            while (_config.MonitorLayouts.Any(l => string.Equals(l.Name, name, StringComparison.OrdinalIgnoreCase)))
+            {
+                name = $"{baseName} {number++}";
+            }
+
+            layout.Name = name;
+            _config.MonitorLayouts.Add(layout);
+
+            foreach (var p in Profiles)
+            {
+                p.SetMonitorLayouts(_config.MonitorLayouts);
+            }
+
+            target.SelectedMonitorLayout = target.MonitorChoices.First(c => c.Id == layout.Id);
+            Status = $"Captured '{name}' ({layout.Monitors.Count} monitor(s))";
+        }
+        catch (Exception ex)
+        {
+            Status = $"Couldn't capture monitor layout: {ex.Message}";
+        }
+    }
+
+    private bool IsHotkeyTaken(ProfileViewModel asker, string hotkey) =>
+        Profiles.Any(p => p != asker && string.Equals(p.Profile.Hotkey, hotkey, StringComparison.OrdinalIgnoreCase));
 
     private async Task ActivateProfileAsync(Profile profile) => await RunSwitchAsync(profile);
 
