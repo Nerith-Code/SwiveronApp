@@ -22,6 +22,7 @@ public partial class App : Application
     private bool _isQuitting;
     private IpcServer? _ipc;
     private IServiceProvider? _services;
+    private MainViewModel? _viewModel;
 
     public override void Initialize()
     {
@@ -40,8 +41,12 @@ public partial class App : Application
 
             viewModel.RegisterHotkeys();
 
+            ThemeHelper.Apply(viewModel.Settings.Theme);
+
             _window = new MainWindow { DataContext = viewModel };
             _window.Closing += OnWindowClosing;
+
+            _viewModel = viewModel;
             
             bool trayLaunch = desktop.Args is { } args && Array.IndexOf(args, "--tray") >= 0;
             if (!(trayLaunch && viewModel.Settings.StartInTray))
@@ -98,7 +103,7 @@ public partial class App : Application
             }
 
             default:
-                return $"error: unknown command '{command.Name}";
+                return $"error: unknown command '{command.Name}'";
         }
     }
 
@@ -106,9 +111,27 @@ public partial class App : Application
     {
         if (!_isQuitting && e.CloseReason == WindowCloseReason.WindowClosing)
         {
-            e.Cancel = true;
-            _window?.Hide();
+            if (_viewModel?.Settings.CloseToTray != false)
+            {
+                e.Cancel = true;
+                _viewModel?.SaveNow();
+                _window?.Hide();
+                return;
+            }
+
+            Quit();
+            return;
         }
+        _viewModel?.SaveNow();
+    }
+
+    private void Quit()
+    {
+        if (_isQuitting) return;
+        _isQuitting = true;
+        _viewModel?.SaveNow();
+        _ipc?.Dispose();
+        _desktop?.Shutdown();
     }
 
     private void ShowWindow()
@@ -123,10 +146,5 @@ public partial class App : Application
 
     private void OnTrayClicked(object? sender, EventArgs e) => ShowWindow();
     private void OnOpenClicked(object? sender, EventArgs e) => ShowWindow();
-    private void OnQuitClicked(object? sender, EventArgs e)
-    {
-        _isQuitting = true;
-        _ipc?.Dispose();
-        _desktop?.Shutdown();
-    }
+    private void OnQuitClicked(object? sender, EventArgs e) => Quit();
 }

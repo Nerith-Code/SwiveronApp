@@ -28,6 +28,7 @@ public partial class MainViewModel : ViewModelBase
     private CancellationTokenSource? _saveCts;
 
     public ObservableCollection<ProfileViewModel> Profiles { get; } = new();
+    public SettingsViewModel SettingsPage { get; }
 
     public bool HasProfiles => Profiles.Count > 0;
 
@@ -39,7 +40,10 @@ public partial class MainViewModel : ViewModelBase
     private string _status = "Ready";
 
     [ObservableProperty]
-    private bool _isBusy; 
+    private bool _isBusy;
+
+    [ObservableProperty]
+    private bool _isSettingsOpen;
 
     public MainViewModel(
         ConfigStore store, 
@@ -47,6 +51,7 @@ public partial class MainViewModel : ViewModelBase
         IHotkeyService hotkeys, 
         IMonitorService monitors, 
         IAudioService audio,
+        IStartupService startup,
         IHotkeyService hotkey)
     {
         _store = store;
@@ -57,6 +62,7 @@ public partial class MainViewModel : ViewModelBase
         _hotkey = hotkey;
         _config = _store.Load();
 
+        SettingsPage = new SettingsViewModel(_config.Settings, startup, RequestSave);
         Profiles.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasProfiles));
 
         foreach (var profile in _config.Profiles)
@@ -71,7 +77,7 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
-    private async void QueueSave(Profile _)
+    private async void RequestSave()
     {
         _saveCts?.Cancel();
         _saveCts = new CancellationTokenSource();
@@ -195,6 +201,8 @@ public partial class MainViewModel : ViewModelBase
 
     private async Task ActivateProfileAsync(Profile profile) => await RunSwitchAsync(profile);
 
+    private void QueueSave(Profile _) => RequestSave(); 
+
     private async Task<SwitchResult> RunSwitchAsync(Profile profile)
     {
         if (IsBusy)
@@ -256,7 +264,14 @@ public partial class MainViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void OpenSettings() => Status = "The settings window has not been built yet.";
+    private async Task OpenSettings()
+    {
+        IsSettingsOpen = !IsSettingsOpen;
+        if (IsSettingsOpen) await SettingsPage.LoadAsync();
+    }
+
+    [RelayCommand]
+    private void CloseSettings() => IsSettingsOpen = false;
 
     public void RegisterHotkeys()
     {

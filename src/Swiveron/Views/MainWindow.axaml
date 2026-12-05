@@ -23,7 +23,8 @@
             </StackPanel>
 
             <Button Grid.Column="1" Classes="accent"
-                    Command="{Binding NewProfileCommand}" Margin="0,0,8,0">
+                    Command="{Binding NewProfileCommand}"
+                    Margin="0,0,8,0" IsVisible="{Binding !IsSettingsOpen}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <mi:MaterialIcon Kind="Plus" Width="18" Height="18" />
                     <TextBlock Text="New Profile" />
@@ -43,253 +44,325 @@
             <TextBlock Text="{Binding Status}" TextWrapping="Wrap" FontSize="12"
                        Foreground="{DynamicResource SwTextSecondaryBrush}" />
         </StackPanel>
-
         <Grid>
-            <StackPanel IsVisible="{Binding !HasProfiles}"
-                        VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6">
-                <TextBlock Text="No profiles yet" FontSize="18" HorizontalAlignment="Center"
-                           Foreground="{DynamicResource SwTextBrush}" />
-                <TextBlock Text="Click '+ New profile' to create one."
-                           Foreground="{DynamicResource SwTextSecondaryBrush}" />
-            </StackPanel>
+            <Grid IsVisible="{Binding !IsSettingsOpen}">
+                <StackPanel IsVisible="{Binding !HasProfiles}"
+                            VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6">
+                    <TextBlock Text="No profiles yet" FontSize="18" HorizontalAlignment="Center"
+                            Foreground="{DynamicResource SwTextBrush}" />
+                    <TextBlock Text="Click '+ New profile' to create one."
+                            Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                </StackPanel>
 
-            <ScrollViewer>
-                <ItemsControl ItemsSource="{Binding Profiles}">
-                    <ItemsControl.DataTemplates>
-                        <DataTemplate x:DataType="vm:ProfileViewModel">
-                            <Border Classes="card" Margin="2,0,2,10" ClipToBounds="True">
-                                <StackPanel>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <Button Classes="flat"
-                                                Command="{Binding ToggleExpandedCommand}"
-                                                HorizontalAlignment="Stretch"
-                                                HorizontalContentAlignment="Stretch"
-                                                Padding="16,14" CornerRadius="2,0,0,12">
-                                            <Grid ColumnDefinitions="Auto,*">
-                                                <mi:MaterialIcon Classes="chevron"
-                                                                 Classes.open="{Binding IsExpanded}"
-                                                                 Kind="ChevronRight" Width="20" Height="20"
-                                                                 Margin="0,0,10,0" VerticalAlignment="Center"
-                                                                 Foreground="{DynamicResource SwTextSecondaryBrush}"/>
-                                                <StackPanel Grid.Column="1" Spacing="2">
-                                                    <TextBlock Text="{Binding Name}" FontSize="16"
-                                                               FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
-                                                               Foreground="{DynamicResource SwTextBrush}" />
-                                                    <TextBlock Text="{Binding Summary}" FontSize="12"
-                                                               TextTrimming="CharacterEllipsis"
-                                                               Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                <ScrollViewer>
+                    <ItemsControl ItemsSource="{Binding Profiles}">
+                        <ItemsControl.DataTemplates>
+                            <DataTemplate x:DataType="vm:ProfileViewModel">
+                                <Border Classes="card" Margin="2,0,2,10" ClipToBounds="True">
+                                    <StackPanel>
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <Button Classes="flat"
+                                                    Command="{Binding ToggleExpandedCommand}"
+                                                    HorizontalAlignment="Stretch"
+                                                    HorizontalContentAlignment="Stretch"
+                                                    Padding="16,14" CornerRadius="2,0,0,12">
+                                                <Grid ColumnDefinitions="Auto,*">
+                                                    <mi:MaterialIcon Classes="chevron"
+                                                                    Classes.open="{Binding IsExpanded}"
+                                                                    Kind="ChevronRight" Width="20" Height="20"
+                                                                    Margin="0,0,10,0" VerticalAlignment="Center"
+                                                                    Foreground="{DynamicResource SwTextSecondaryBrush}"/>
+                                                    <StackPanel Grid.Column="1" Spacing="2">
+                                                        <TextBlock Text="{Binding Name}" FontSize="16"
+                                                                FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                                                Foreground="{DynamicResource SwTextBrush}" />
+                                                        <TextBlock Text="{Binding Summary}" FontSize="12"
+                                                                TextTrimming="CharacterEllipsis"
+                                                                Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Button>
+
+                                            <Button Grid.Column="1" Classes="accent"
+                                                    Command="{Binding ActivateCommand}"
+                                                    IsEnabled="{Binding CanApply}"
+                                                    VerticalAlignment="Center" Margin="8,0,16,0">
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <mi:MaterialIcon Kind="Play" Width="16" Height="16" />
+                                                    <TextBlock Text="Apply" />
                                                 </StackPanel>
-                                            </Grid>
-                                        </Button>
+                                            </Button>
+                                        </Grid>
 
-                                        <Button Grid.Column="1" Classes="accent"
-                                                Command="{Binding ActivateCommand}"
-                                                IsEnabled="{Binding CanApply}"
-                                                VerticalAlignment="Center" Margin="8,0,16,0">
-                                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                                <mi:MaterialIcon Kind="Play" Width="16" Height="16" />
-                                                <TextBlock Text="Apply" />
-                                            </StackPanel>
-                                        </Button>
-                                    </Grid>
+                                        <Border IsVisible="{Binding IsExpanded}" Padding="16,4,16,16">
+                                            <StackPanel Spacing="14">
+                                                <StackPanel Spacing="4">
+                                                    <TextBlock Text="Name" FontSize="12"
+                                                            Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                                                    <TextBox Text="{Binding Name}" PlaceholderText="Profile Name" />
+                                                </StackPanel>
 
-                                    <Border IsVisible="{Binding IsExpanded}" Padding="16,4,16,16">
-                                        <StackPanel Spacing="14">
-                                            <StackPanel Spacing="4">
-                                                <TextBlock Text="Name" FontSize="12"
-                                                           Foreground="{DynamicResource SwTextSecondaryBrush}" />
-                                                <TextBox Text="{Binding Name}" PlaceholderText="Profile Name" />
-                                            </StackPanel>
+                                                <StackPanel Spacing="6" IsEnabled="{Binding HotkeysSupported}">
+                                                    <TextBlock Text="Hotkey" FontWeight="SemiBold"
+                                                            Foreground="{DynamicResource SwTextBrush}" />
+                                                    <TextBlock Text="{Binding HotkeyNote}" FontSize="12" TextWrapping="Wrap"
+                                                            IsVisible="{Binding HotkeyNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                            Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                                                    
+                                                    <Grid ColumnDefinitions="*,8,Auto">
+                                                        <ctl:HotkeyBox Hotkey="{Binding Hotkey, Mode=TwoWay}"
+                                                                    PlaceholderText="Click, then press a key combination" />
+                                                        <Button Grid.Column="2" Classes="flat" Padding="9"
+                                                                Command="{Binding ClearHotkeyCommand}" ToolTip.Tip="Clear hotkey">
+                                                            <mi:MaterialIcon Kind="Close" Width="16" Height="16" />
+                                                        </Button>
+                                                    </Grid>
 
-                                            <StackPanel Spacing="6" IsEnabled="{Binding HotkeysSupported}">
-                                                <TextBlock Text="Hotkey" FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource SwTextBrush}" />
-                                                <TextBlock Text="{Binding HotkeyNote}" FontSize="12" TextWrapping="Wrap"
-                                                           IsVisible="{Binding HotkeyNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                                           Foreground="{DynamicResource SwTextSecondaryBrush}" />
-                                                
-                                                <Grid ColumnDefinitions="*,8,Auto">
-                                                    <ctl:HotkeyBox Hotkey="{Binding Hotkey, Mode=TwoWay}"
-                                                                   PlaceholderText="Click, then press a key combination" />
-                                                    <Button Grid.Column="2" Classes="flat" Padding="9"
-                                                            Command="{Binding ClearHotkeyCommand}" ToolTip.Tip="Clear hotkey">
-                                                        <mi:MaterialIcon Kind="Close" Width="16" Height="16" />
-                                                    </Button>
-                                                </Grid>
+                                                    <TextBlock Text="{Binding HotkeyError}" FontSize="12" TextWrapping="Wrap"
+                                                            IsVisible="{Binding HotkeyError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                            Foreground="#E5484D" />
+                                                </StackPanel>
 
-                                                <TextBlock Text="{Binding HotkeyError}" FontSize="12" TextWrapping="Wrap"
-                                                           IsVisible="{Binding HotkeyError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                                           Foreground="#E5484D" />
-                                            </StackPanel>
+                                                <StackPanel Spacing="6" IsEnabled="{Binding AudioSupported}">
+                                                    <TextBlock Text="Audio" FontWeight="SemiBold"
+                                                            Foreground="{DynamicResource SwTextBrush}" />
+                                                    <TextBlock Text="{Binding AudioNote}" FontSize="12" TextWrapping="Wrap"
+                                                            IsVisible="{Binding AudioNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                            Foreground="{DynamicResource SwTextSecondaryBrush}" />
 
-                                            <StackPanel Spacing="6" IsEnabled="{Binding AudioSupported}">
-                                                <TextBlock Text="Audio" FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource SwTextBrush}" />
-                                                <TextBlock Text="{Binding AudioNote}" FontSize="12" TextWrapping="Wrap"
-                                                           IsVisible="{Binding AudioNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                                           Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                                                    <Grid ColumnDefinitions="*,12,*">
+                                                        <StackPanel Spacing="4">
+                                                            <TextBlock Text="Output" FontSize="12"
+                                                                    Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                                                            <ComboBox ItemsSource="{Binding OutputChoices}"
+                                                                    SelectedItem="{Binding SelectedOutput}"
+                                                                    HorizontalAlignment="Stretch">
+                                                                <ComboBox.ItemTemplate>
+                                                                    <DataTemplate x:DataType="vm:AudioChoice">
+                                                                        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                                                                    </DataTemplate>
+                                                                </ComboBox.ItemTemplate>
+                                                            </ComboBox>
+                                                        </StackPanel>
 
-                                                <Grid ColumnDefinitions="*,12,*">
-                                                    <StackPanel Spacing="4">
-                                                        <TextBlock Text="Output" FontSize="12"
-                                                                   Foreground="{DynamicResource SwTextSecondaryBrush}" />
-                                                        <ComboBox ItemsSource="{Binding OutputChoices}"
-                                                                  SelectedItem="{Binding SelectedOutput}"
-                                                                  HorizontalAlignment="Stretch">
+                                                        <StackPanel Grid.Column="2" Spacing="4">
+                                                            <TextBlock Text="Input" FontSize="12"
+                                                                    Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                                                            <ComboBox ItemsSource="{Binding InputChoices}"
+                                                                    SelectedItem="{Binding SelectedInput}"
+                                                                    HorizontalAlignment="Stretch">
+                                                                <ComboBox.ItemTemplate>
+                                                                    <DataTemplate x:DataType="vm:AudioChoice">
+                                                                        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                                                                    </DataTemplate>
+                                                                </ComboBox.ItemTemplate>
+                                                            </ComboBox>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </StackPanel>
+
+                                                <StackPanel Spacing="6" IsEnabled="{Binding MonitorsSupported}">
+                                                    <TextBlock Text="Monitor layout" FontWeight="SemiBold"
+                                                            Foreground="{DynamicResource SwTextBrush}" />
+                                                    <TextBlock Text="{Binding MonitorNote}" FontSize="12" TextWrapping="Wrap"
+                                                            IsVisible="{Binding MonitorNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                            Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                                                    
+                                                    <Grid ColumnDefinitions="*,8,Auto">
+                                                        <ComboBox ItemsSource="{Binding MonitorChoices}"
+                                                                SelectedItem="{Binding SelectedMonitorLayout}"
+                                                                HorizontalAlignment="Stretch">
                                                             <ComboBox.ItemTemplate>
-                                                                <DataTemplate x:DataType="vm:AudioChoice">
+                                                                <DataTemplate x:DataType="vm:MonitorChoice">
                                                                     <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
                                                                 </DataTemplate>
                                                             </ComboBox.ItemTemplate>
                                                         </ComboBox>
-                                                    </StackPanel>
 
-                                                    <StackPanel Grid.Column="2" Spacing="4">
-                                                        <TextBlock Text="Input" FontSize="12"
-                                                                   Foreground="{DynamicResource SwTextSecondaryBrush}" />
-                                                        <ComboBox ItemsSource="{Binding InputChoices}"
-                                                                  SelectedItem="{Binding SelectedInput}"
-                                                                  HorizontalAlignment="Stretch">
-                                                            <ComboBox.ItemTemplate>
-                                                                <DataTemplate x:DataType="vm:AudioChoice">
-                                                                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                                                                </DataTemplate>
-                                                            </ComboBox.ItemTemplate>
-                                                        </ComboBox>
-                                                    </StackPanel>
-                                                </Grid>
-                                            </StackPanel>
+                                                        <Button Grid.Column="2" Classes="accent" Command="{Binding CaptureLayoutCommand}"
+                                                                ToolTip.Tip="Save your current monitor setup as this profile's layout">
+                                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                                <mi:MaterialIcon Kind="Monitor" Width="16" Height="16" />
+                                                                <TextBlock Text="Capture current" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                    </Grid>
+                                                </StackPanel>
 
-                                            <StackPanel Spacing="6" IsEnabled="{Binding MonitorsSupported}">
-                                                <TextBlock Text="Monitor layout" FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource SwTextBrush}" />
-                                                <TextBlock Text="{Binding MonitorNote}" FontSize="12" TextWrapping="Wrap"
-                                                           IsVisible="{Binding MonitorNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                                           Foreground="{DynamicResource SwTextSecondaryBrush}" />
-                                                
-                                                <Grid ColumnDefinitions="*,8,Auto">
-                                                    <ComboBox ItemsSource="{Binding MonitorChoices}"
-                                                              SelectedItem="{Binding SelectedMonitorLayout}"
-                                                              HorizontalAlignment="Stretch">
-                                                        <ComboBox.ItemTemplate>
-                                                            <DataTemplate x:DataType="vm:MonitorChoice">
-                                                                <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                                                            </DataTemplate>
-                                                        </ComboBox.ItemTemplate>
-                                                    </ComboBox>
+                                                <StackPanel Spacing="12">
+                                                    <TextBlock Text="Apps" FontWeight="SemiBold"
+                                                            Foreground="{DynamicResource SwTextBrush}" />
+                                                            
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <TextBlock Text="Open when switching" FontSize="12" VerticalAlignment="Center"
+                                                                Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                                                        <Button Grid.Column="1" Classes="flat" Padding="8,4" Command="{Binding AddAppCommand}">
+                                                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                                                <mi:MaterialIcon Kind="Plus" Width="16" Height="16" />
+                                                                <TextBlock Text="Add app" FontSize="12" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                    </Grid>
 
-                                                    <Button Grid.Column="2" Classes="accent" Command="{Binding CaptureLayoutCommand}"
-                                                            ToolTip.Tip="Save your current monitor setup as this profile's layout">
-                                                        <StackPanel Orientation="Horizontal" Spacing="6">
-                                                            <mi:MaterialIcon Kind="Monitor" Width="16" Height="16" />
-                                                            <TextBlock Text="Capture current" />
-                                                        </StackPanel>
-                                                    </Button>
-                                                </Grid>
-                                            </StackPanel>
-
-                                            <StackPanel Spacing="12">
-                                                <TextBlock Text="Apps" FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource SwTextBrush}" />
-                                                        
-                                                <Grid ColumnDefinitions="*,Auto">
-                                                    <TextBlock Text="Open when switching" FontSize="12" VerticalAlignment="Center"
-                                                               Foreground="{DynamicResource SwTextSecondaryBrush}" />
-                                                    <Button Grid.Column="1" Classes="flat" Padding="8,4" Command="{Binding AddAppCommand}">
-                                                        <StackPanel Orientation="Horizontal" Spacing="4">
-                                                            <mi:MaterialIcon Kind="Plus" Width="16" Height="16" />
-                                                            <TextBlock Text="Add app" FontSize="12" />
-                                                        </StackPanel>
-                                                    </Button>
-                                                </Grid>
-
-                                                <ScrollViewer MaxHeight="280" VerticalScrollBarVisibility="Auto">
-                                                    <ItemsControl ItemsSource="{Binding Apps}">
-                                                        <ItemsControl.ItemTemplate>
-                                                            <DataTemplate x:DataType="vm:AppEntryViewModel">
-                                                                <Border Background="{DynamicResource SwBackgroundBrush}"
-                                                                        CornerRadius="8" Padding="10" Margin="0,0,6,0">
-                                                                    <StackPanel Spacing="8">
-                                                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-                                                                            <CheckBox IsChecked="{Binding Enabled}" VerticalAlignment="Center"
-                                                                                      ToolTip.Tip="Launch this app when applying this profile" />
-                                                                            <TextBox Grid.Column="1" Text="{Binding Name}" PlaceholderText="Name"
-                                                                                       Margin="4,0,8,0" />
-                                                                            <Button Grid.Column="1" Classes="flat" Padding="7"
-                                                                                    Command="{Binding ToggleDetailsCommand}"
-                                                                                    ToolTip.Tip="More options">
-                                                                                <mi:MaterialIcon Classes="chevron"
-                                                                                                 Classes.open="{Binding IsDetailsOpen}"
-                                                                                                 Kind="ChevronRight" Width="18" Height="18" />
-                                                                            </Button>
-                                                                            <Button Grid.Column="3" Classes="flat" Padding="7"
-                                                                                    Command="{Binding RemoveCommand}" ToolTip.Tip="Remove">
-                                                                                <mi:MaterialIcon Kind="TrashCanOutline" Width="18" Height="18" />
-                                                                            </Button>
-                                                                        </Grid>
-
-                                                                        <Grid ColumnDefinitions="*,9,Auto">
-                                                                            <TextBox Text="{Binding Path}" PlaceholderText="Path to program" />
-                                                                            <Button Grid.Column="2" Classes="flat" Padding="8"
-                                                                                    Command="{Binding BrowseCommand}" ToolTip.Tip="Browse...">
-                                                                                <mi:MaterialIcon Kind="FolderOpenOutline" Width="18" Height="18" />
-                                                                            </Button>
-                                                                        </Grid>
-
-                                                                        <StackPanel Spacing="8" IsVisible="{Binding IsDetailsOpen}">
-                                                                            <TextBox Text="{Binding Arguments}" PlaceholderText="Arguments (optional)" />
-                                                                            <TextBox Text="{Binding WorkingDirectory}" PlaceholderText="Working directory (optional)" />
-                                                                            <Grid ColumnDefinitions="Auto,8,Auto,16">
-                                                                                <TextBlock Text="Delay (ms)" VerticalAlignment="Center"
-                                                                                           Foreground="{DynamicResource SwTextSecondaryBrush}" />
-                                                                                <NumericUpDown Grid.Column="2" Value="{Binding DelayMs}"
-                                                                                               Minimum="0" Increment="100" FormatString="0"
-                                                                                               Width="150" />
-                                                                                <CheckBox Grid.Column="4" IsChecked="{Binding StartMinimized}"
-                                                                                          Content="Start minimized" />
+                                                    <ScrollViewer MaxHeight="280" VerticalScrollBarVisibility="Auto">
+                                                        <ItemsControl ItemsSource="{Binding Apps}">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate x:DataType="vm:AppEntryViewModel">
+                                                                    <Border Background="{DynamicResource SwBackgroundBrush}"
+                                                                            CornerRadius="8" Padding="10" Margin="0,0,6,0">
+                                                                        <StackPanel Spacing="8">
+                                                                            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                                                                                <CheckBox IsChecked="{Binding Enabled}" VerticalAlignment="Center"
+                                                                                        ToolTip.Tip="Launch this app when applying this profile" />
+                                                                                <TextBox Grid.Column="1" Text="{Binding Name}" PlaceholderText="Name"
+                                                                                        Margin="4,0,8,0" />
+                                                                                <Button Grid.Column="1" Classes="flat" Padding="7"
+                                                                                        Command="{Binding ToggleDetailsCommand}"
+                                                                                        ToolTip.Tip="More options">
+                                                                                    <mi:MaterialIcon Classes="chevron"
+                                                                                                    Classes.open="{Binding IsDetailsOpen}"
+                                                                                                    Kind="ChevronRight" Width="18" Height="18" />
+                                                                                </Button>
+                                                                                <Button Grid.Column="3" Classes="flat" Padding="7"
+                                                                                        Command="{Binding RemoveCommand}" ToolTip.Tip="Remove">
+                                                                                    <mi:MaterialIcon Kind="TrashCanOutline" Width="18" Height="18" />
+                                                                                </Button>
                                                                             </Grid>
+
+                                                                            <Grid ColumnDefinitions="*,9,Auto">
+                                                                                <TextBox Text="{Binding Path}" PlaceholderText="Path to program" />
+                                                                                <Button Grid.Column="2" Classes="flat" Padding="8"
+                                                                                        Command="{Binding BrowseCommand}" ToolTip.Tip="Browse...">
+                                                                                    <mi:MaterialIcon Kind="FolderOpenOutline" Width="18" Height="18" />
+                                                                                </Button>
+                                                                            </Grid>
+
+                                                                            <StackPanel Spacing="8" IsVisible="{Binding IsDetailsOpen}">
+                                                                                <TextBox Text="{Binding Arguments}" PlaceholderText="Arguments (optional)" />
+                                                                                <TextBox Text="{Binding WorkingDirectory}" PlaceholderText="Working directory (optional)" />
+                                                                                <Grid ColumnDefinitions="Auto,8,Auto,16">
+                                                                                    <TextBlock Text="Delay (ms)" VerticalAlignment="Center"
+                                                                                            Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                                                                                    <NumericUpDown Grid.Column="2" Value="{Binding DelayMs}"
+                                                                                                Minimum="0" Increment="100" FormatString="0"
+                                                                                                Width="150" />
+                                                                                    <CheckBox Grid.Column="4" IsChecked="{Binding StartMinimized}"
+                                                                                            Content="Start minimized" />
+                                                                                </Grid>
+                                                                            </StackPanel>
                                                                         </StackPanel>
-                                                                    </StackPanel>
-                                                                </Border>
-                                                            </DataTemplate>
-                                                        </ItemsControl.ItemTemplate>
-                                                    </ItemsControl>
-                                                </ScrollViewer>
+                                                                    </Border>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </ScrollViewer>
 
-                                                <Grid ColumnDefinitions="*,Auto">
-                                                    <TextBlock Text="Close when switching" FontSize="12" VerticalAlignment="Center"
-                                                               Foreground="{DynamicResource SwTextSecondaryBrush}" />
-                                                    <Button Grid.Column="1" Classes="flat" Padding="8,4" Command="{Binding AddCloseEntryCommand}">
-                                                        <StackPanel Orientation="Horizontal" Spacing="4">
-                                                            <mi:MaterialIcon Kind="Plus" Width="16" Height="16" />
-                                                            <TextBlock Text="Add process" FontSize="12" />
-                                                        </StackPanel>
-                                                    </Button>
-                                                </Grid>
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <TextBlock Text="Close when switching" FontSize="12" VerticalAlignment="Center"
+                                                                Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                                                        <Button Grid.Column="1" Classes="flat" Padding="8,4" Command="{Binding AddCloseEntryCommand}">
+                                                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                                                <mi:MaterialIcon Kind="Plus" Width="16" Height="16" />
+                                                                <TextBlock Text="Add process" FontSize="12" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                    </Grid>
 
-                                                <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto">
-                                                    <ItemsControl ItemsSource="{Binding CloseList}">
-                                                        <ItemsControl.ItemTemplate>
-                                                            <DataTemplate x:DataType="vm:CloseEntryViewModel">
-                                                                <Grid ColumnDefinitions="*,8,Auto" Margin="0,0,0,6">
-                                                                    <TextBox Text="{Binding Name}" PlaceholderText="Process name, e. g. Discord" />
-                                                                    <Button Grid.Column="2" Classes="flat" Padding="8"
-                                                                            Command="{Binding RemoveCommand}" ToolTip.Tip="Remove">
-                                                                        <mi:MaterialIcon Kind="TrashCanOutline" Width="18" Height="18" />
-                                                                    </Button>
-                                                                </Grid>
-                                                            </DataTemplate>
-                                                        </ItemsControl.ItemTemplate>
-                                                    </ItemsControl>
-                                                </ScrollViewer>
+                                                    <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto">
+                                                        <ItemsControl ItemsSource="{Binding CloseList}">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate x:DataType="vm:CloseEntryViewModel">
+                                                                    <Grid ColumnDefinitions="*,8,Auto" Margin="0,0,0,6">
+                                                                        <TextBox Text="{Binding Name}" PlaceholderText="Process name, e. g. Discord" />
+                                                                        <Button Grid.Column="2" Classes="flat" Padding="8"
+                                                                                Command="{Binding RemoveCommand}" ToolTip.Tip="Remove">
+                                                                            <mi:MaterialIcon Kind="TrashCanOutline" Width="18" Height="18" />
+                                                                        </Button>
+                                                                    </Grid>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </ScrollViewer>
+                                                </StackPanel>
                                             </StackPanel>
-                                        </StackPanel>
-                                    </Border>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.DataTemplates>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+
+            <ScrollViewer IsVisible="{Binding IsSettingsOpen}">
+                <StackPanel DataContext="{Binding SettingsPage}" x:DataType="vm:SettingsViewModel"
+                            Spacing="14" Margin="2,0,2,0">
+                    <Button Classes="flat" HorizontalAlignment="Left" Padding="8,6"
+                            Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).CloseSettingsCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <mi:MaterialIcon Kind="ArrowLeft" Width="18" Height="18" />
+                            <TextBlock Text="Back" />
+                        </StackPanel>
+                    </Button>
+
+                    <TextBlock Text="Settings" FontSize="18" FontWeight="SemiBold"
+                            Foreground="{DynamicResource SwTextBrush}" />
+                    
+                    <Border Background="{DynamicResource SwSurfaceBrush}"
+                            BorderBrush="{DynamicResource SwBorderBrush}" BorderThickness="1"
+                            CornerRadius="12" Padding="16">
+                        <StackPanel Spacing="16">
+                            <!--            Theme          -->
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Theme" Foreground="{DynamicResource SwTextBrush}" />
+                                    <TextBlock Text="System follows your OS theme, light for light theme, dark for dark theme" FontSize="12"
+                                            Foreground="{DynamicResource SwTextSecondaryBrush}" />
                                 </StackPanel>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.DataTemplates>
-                </ItemsControl>
+                                <ComboBox Grid.Column="1" ItemsSource="{Binding ThemeModes}"
+                                        SelectedItem="{Binding Theme}" Width="130" />
+                            </Grid>
+                            <!--        Startup          -->
+                            <StackPanel Spacing="4" IsEnabled="{Binding StartupSupported}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Start with system"
+                                                Foreground="{DynamicResource SwTextBrush}" />
+                                        <TextBlock Text="Launch Swiveron on login in the OS"
+                                                Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding RunAtStartup}"
+                                                OnContent="" OffContent="" />
+                                </Grid>
+                                <TextBlock Text="{Binding StartupNote}" FontSize="12" TextWrapping="Wrap"
+                                        Foreground="{DynamicResource SwTextSecondaryBrush}"
+                                        IsVisible="{Binding StartupNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            </StackPanel>
+                            <!--        Start in tray        -->
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Start in tray"
+                                            Foreground="{DynamicResource SwTextBrush}" />
+                                    <TextBlock Text="Starts the app in tray instead of showing the window"
+                                            Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding StartInTray}"
+                                            OnContent="" OffContent="" />
+                            </Grid>
+                            <!--          Close to tray              -->
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Close to tray"
+                                            Foreground="{DynamicResource SwTextBrush}" />
+                                    <TextBlock Text="Makes the app close to tray instead of quitting"
+                                            Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding CloseToTray}"
+                                            OnContent="" OffContent="" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
             </ScrollViewer>
         </Grid>
     </DockPanel>
