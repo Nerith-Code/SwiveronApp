@@ -24,6 +24,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly IMonitorService _monitors;
     private readonly IAudioService _audio;
     private readonly IHotkeyService _hotkey;
+    private readonly IRgbService _rgb;
     private readonly List<IDisposable> _hotkeyRegistrations = new();
     private CancellationTokenSource? _saveCts;
 
@@ -52,7 +53,8 @@ public partial class MainViewModel : ViewModelBase
         IMonitorService monitors, 
         IAudioService audio,
         IStartupService startup,
-        IHotkeyService hotkey)
+        IHotkeyService hotkey,
+        IRgbService rgb)
     {
         _store = store;
         _switcher = switcher;
@@ -60,6 +62,7 @@ public partial class MainViewModel : ViewModelBase
         _monitors = monitors;
         _audio = audio;
         _hotkey = hotkey;
+        _rgb = rgb;
         _config = _store.Load();
 
         SettingsPage = new SettingsViewModel(_config.Settings, startup, RequestSave);
@@ -110,9 +113,10 @@ public partial class MainViewModel : ViewModelBase
             profile, 
             ActivateProfileAsync, 
             ToggleExpanded, 
-            QueueSave, 
-            CaptureLayoutForAsync,
+            QueueSave,
             RegisterHotkeys,
+            DeleteProfile,
+            CaptureLayoutForAsync,
             IsHotkeyTaken)
         {
             CanApply = !IsBusy
@@ -134,7 +138,11 @@ public partial class MainViewModel : ViewModelBase
         bool open = !target.IsExpanded;
 
         target.IsExpanded = open;
-        if (open) _ = RefreshAudioAsync();
+        if (open)
+        {
+            _ = RefreshAudioAsync();
+            _ = RefreshRgbAsync();
+        }
 
         foreach (var profile in Profiles)
         {
@@ -162,6 +170,29 @@ public partial class MainViewModel : ViewModelBase
         catch (Exception ex)
         {
             Status = $"Couldn't list audio devices: {ex.Message}";
+        }
+    }
+
+    public async Task RefreshRgbAsync()
+    {
+        var capability = _rgb.Capability;
+        if (!capability.IsSupported)
+        {
+            foreach (var p in Profiles) p.SetRgbUnavailable(capability.Reason);
+            return;
+        }
+
+        try
+        {
+            var names = (await _rgb.GetProfileNamesAsync()).ToList();
+            foreach (var p in Profiles) p.SetRgbProfiles(names);
+        }
+        catch (Exception)
+        {
+            foreach (var p in Profiles)
+            {
+                p.SetRgbUnreachable("Couldn't reach OpenRGB. Start it and turn its SDK on for it to work.");
+            }
         }
     }
 
@@ -304,6 +335,22 @@ public partial class MainViewModel : ViewModelBase
         {
             Status = string.Join(Environment.NewLine, errors);
         }
+    }
+
+    private void DeleteProfile(ProfileViewModel target)
+    {
+        if (IsBusy)
+        {
+            Status = "Can't delete a profile while a switch is running!";
+            return;
+        }
+
+        string name = target.Name;
+        _config.Profiles.Remove(target.Profile);
+        Profiles.Remove(target);
+        RegisterHotkeys();
+        SaveNow();
+        Status = $"Deleted '{name}'";
     }
 
     // Temporary:

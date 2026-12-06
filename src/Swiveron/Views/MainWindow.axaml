@@ -65,7 +65,7 @@
                                                     Command="{Binding ToggleExpandedCommand}"
                                                     HorizontalAlignment="Stretch"
                                                     HorizontalContentAlignment="Stretch"
-                                                    Padding="16,14" CornerRadius="2,0,0,12">
+                                                    Padding="16,14" CornerRadius="12,0,0,12">
                                                 <Grid ColumnDefinitions="Auto,*">
                                                     <mi:MaterialIcon Classes="chevron"
                                                                     Classes.open="{Binding IsExpanded}"
@@ -189,6 +189,24 @@
                                                     </Grid>
                                                 </StackPanel>
 
+                                                <StackPanel Spacing="6" IsEnabled="{Binding RgbSupported}">
+                                                    <TextBlock Text="RGB lighting" FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource SwTextBrush}" />
+                                                    <TextBlock Text="{Binding RgbNote}" FontSize="12" TextWrapping="Wrap"
+                                                               IsVisible="{Binding RgbNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                               Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                                                    
+                                                    <ComboBox ItemsSource="{Binding RgbChoices}"
+                                                              SelectedItem="{Binding SelectedRgb}"
+                                                              HorizontalAlignment="Stretch">
+                                                        <ComboBox.ItemTemplate>
+                                                            <DataTemplate x:DataType="vm:RgbChoice">
+                                                                <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                                                            </DataTemplate>
+                                                        </ComboBox.ItemTemplate>
+                                                    </ComboBox>
+                                                </StackPanel>
+
                                                 <StackPanel Spacing="12">
                                                     <TextBlock Text="Apps" FontWeight="SemiBold"
                                                             Foreground="{DynamicResource SwTextBrush}" />
@@ -216,7 +234,7 @@
                                                                                         ToolTip.Tip="Launch this app when applying this profile" />
                                                                                 <TextBox Grid.Column="1" Text="{Binding Name}" PlaceholderText="Name"
                                                                                         Margin="4,0,8,0" />
-                                                                                <Button Grid.Column="1" Classes="flat" Padding="7"
+                                                                                <Button Grid.Column="2" Classes="flat" Padding="7"
                                                                                         Command="{Binding ToggleDetailsCommand}"
                                                                                         ToolTip.Tip="More options">
                                                                                     <mi:MaterialIcon Classes="chevron"
@@ -283,6 +301,17 @@
                                                             </ItemsControl.ItemTemplate>
                                                         </ItemsControl>
                                                     </ScrollViewer>
+
+                                                    <Button Classes="flat" HorizontalAlignment="Right" Padding="10,6"
+                                                            Command="{Binding DeleteCommand}">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                                            <mi:MaterialIcon Kind="TrashCanOutline" Width="18" Height="18" Foreground="#E5484D" />
+                                                            <TextBlock Text="Delete profile" Foreground="#E5484D"
+                                                                       IsVisible="{Binding !IsConfirmingDelete}" />
+                                                            <TextBlock Text="Click again to confirm" Foreground="#E5484D" FontWeight="SemiBold"
+                                                                       IsVisible="{Binding IsConfirmingDelete}" />
+                                                        </StackPanel>
+                                                    </Button>
                                                 </StackPanel>
                                             </StackPanel>
                                         </Border>

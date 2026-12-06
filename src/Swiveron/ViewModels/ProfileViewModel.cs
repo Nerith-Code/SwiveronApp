@@ -18,16 +18,19 @@ public partial class ProfileViewModel : ViewModelBase
     private readonly Action<ProfileViewModel> _toggle;
     private readonly Action<Profile> _save;
     private readonly Action _hotkeyChanged;
+    private readonly Action<ProfileViewModel> _delete;
     private readonly Func<ProfileViewModel, Task> _captureLayout;
     private readonly Func<ProfileViewModel, string, bool> _isHotkeyTaken;
+    
     
 
     public ProfileViewModel(Profile profile, 
                             Func<Profile, Task> activate, 
                             Action<ProfileViewModel> toggle, 
                             Action<Profile> save, 
-                            Func<ProfileViewModel, Task> captureLayout,
                             Action hotkeyChanged,
+                            Action<ProfileViewModel> delete,
+                            Func<ProfileViewModel, Task> captureLayout,
                             Func<ProfileViewModel, string, bool> isHotkeyTaken)
     {
         Profile = profile;
@@ -37,9 +40,11 @@ public partial class ProfileViewModel : ViewModelBase
         _captureLayout = captureLayout;
         _hotkeyChanged = hotkeyChanged;
         _isHotkeyTaken = isHotkeyTaken;
+        _delete = delete;
         _outputChoices = BuildAudioChoices(null, Profile.AudioOutput);
         _inputChoices = BuildAudioChoices(null, Profile.AudioInput);
         _monitorChoices = BuildMonitorChoices(null, profile.MonitorLayoutId);
+        _rgbChoices = BuildRgbChoices(null, SavedRgb);
     }
 
     public ObservableCollection<AppEntryViewModel> Apps { get; } = new();
@@ -87,6 +92,21 @@ public partial class ProfileViewModel : ViewModelBase
         }
     }
 
+    public RgbChoice? SelectedRgb
+    {
+        get => RgbChoices.FirstOrDefault(c => string.Equals(c.Name, SavedRgb, StringComparison.OrdinalIgnoreCase));
+        set
+        {
+            if (value is null) return;
+            if (string.Equals(value.Name, SavedRgb, StringComparison.OrdinalIgnoreCase)) return;
+
+            Profile.RgbProfileName = value.Name;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(Summary));
+            _save(Profile);
+        }
+    }
+
     public string? Hotkey
     {
         get => Profile.Hotkey;
@@ -114,6 +134,8 @@ public partial class ProfileViewModel : ViewModelBase
             _save(Profile);
         }
     }
+
+    public string? SavedRgb => string.IsNullOrEmpty(Profile.RgbProfileName) ? null : Profile.RgbProfileName;
 
     public string Summary
     {
@@ -173,6 +195,18 @@ public partial class ProfileViewModel : ViewModelBase
 
     [ObservableProperty]
     private string? _hotkeyError;
+
+    [ObservableProperty]
+    private IReadOnlyList<RgbChoice> _rgbChoices;
+
+    [ObservableProperty]
+    private bool _rgbSupported = true;
+
+    [ObservableProperty]
+    private string? _rgbNote;
+
+    [ObservableProperty]
+    private bool _isConfirmingDelete;
 
     public void RefreshDisplay()
     {
@@ -237,6 +271,26 @@ public partial class ProfileViewModel : ViewModelBase
         _save(Profile);
     }
 
+    public void SetRgbProfiles(IReadOnlyList<string> names)
+    {
+        RgbChoices = BuildRgbChoices(names, SavedRgb);
+        RgbNote = names.Count == 0 ?"OpenRGB has no saved profiles. You need to save one there first" : null;
+        OnPropertyChanged(nameof(SelectedRgb));
+    }
+
+    public void SetRgbUnreachable(string note)
+    {
+        RgbChoices = BuildRgbChoices(null, SavedRgb);
+        RgbNote = note;
+        OnPropertyChanged(nameof(SelectedRgb));
+    }
+
+    public void SetRgbUnavailable(string? reason)
+    {
+        RgbSupported = false;
+        RgbNote = reason;
+    }
+
     private static string CleanProcessName(string name)
     {
         name = name.Trim();
@@ -279,6 +333,24 @@ public partial class ProfileViewModel : ViewModelBase
         return list;
     }
 
+    public static List<RgbChoice> BuildRgbChoices(IReadOnlyList<string>? live, string? saved)
+    {
+        var list = new List<RgbChoice> { RgbChoice.DontChange };
+        if (live is not null)
+        {
+            list.AddRange(live.Select(n => new RgbChoice(n, n)));
+        }
+
+        if (saved is not null &&
+            (live is null || !live.Any(n => string.Equals(n, saved, StringComparison.OrdinalIgnoreCase))))
+        {
+            string label = live is null ? $"{saved} (OpenRGB not reachable)" : $"{saved} (not found)";
+            list.Insert(1, new RgbChoice(saved, label));
+        }
+
+        return list;
+    }
+
     [RelayCommand]
     private Task ActivateAsync() => _activate(Profile);
 
@@ -303,4 +375,19 @@ public partial class ProfileViewModel : ViewModelBase
     [RelayCommand]
     private void AddCloseEntry() =>
         CloseList.Add(new CloseEntryViewModel("", OnCloseListChanged, RemoveCloseEntry));
+
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task DeleteAsync()
+    {
+        if (!IsConfirmingDelete)
+        {
+            IsConfirmingDelete = true;
+            await Task.Delay(3000);
+            IsConfirmingDelete = false;
+            return;
+        }
+
+        IsConfirmingDelete = false;
+        _delete(this);
+    }
 }
