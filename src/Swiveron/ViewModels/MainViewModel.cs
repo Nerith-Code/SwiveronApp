@@ -46,6 +46,9 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isSettingsOpen;
 
+    [ObservableProperty]
+    private bool _isWelcomeOpen;
+
     public MainViewModel(
         ConfigStore store, 
         ProfileSwitcher switcher, 
@@ -70,6 +73,12 @@ public partial class MainViewModel : ViewModelBase
 
         foreach (var profile in _config.Profiles)
             Profiles.Add(CreateViewModel(profile));
+        
+        IsWelcomeOpen = !_config.Settings.HasCompletedSetup && _config.Profiles.Count == 0;
+        if (IsWelcomeOpen)
+        {
+            _ = SettingsPage.LoadAsync();
+        }
     }
 
     partial void OnIsBusyChanged(bool value)
@@ -234,6 +243,11 @@ public partial class MainViewModel : ViewModelBase
 
     private void QueueSave(Profile _) => RequestSave(); 
 
+    public bool ShowProfiles => !IsSettingsOpen && !IsWelcomeOpen;
+
+    partial void OnIsWelcomeOpenChanged(bool value) => OnPropertyChanged(nameof(ShowProfiles));
+    partial void OnIsSettingsOpenChanged(bool value) => OnPropertyChanged(nameof(ShowProfiles));
+
     private async Task<SwitchResult> RunSwitchAsync(Profile profile)
     {
         if (IsBusy)
@@ -303,6 +317,44 @@ public partial class MainViewModel : ViewModelBase
 
     [RelayCommand]
     private void CloseSettings() => IsSettingsOpen = false;
+
+    [RelayCommand]
+    private async Task CreateFirstProfileAsync()
+    {
+        var profile = new Profile { Name = "My first profile" };
+
+        try
+        {
+            if (_monitors.Capability.IsSupported)
+            {
+                MonitorLayout layout = await _monitors.GetCurrentLayoutAsync();
+                layout.Name = "My first profile layout";
+                _config.MonitorLayouts.Add(layout);
+                profile.MonitorLayoutId = layout.Id;
+            }
+        }
+        catch (Exception ex)
+        {
+            Status = $"Couldn't capture your monitor layout: {ex.Message}";
+        }
+
+        _config.Profiles.Add(profile);
+        var viewModel = CreateViewModel(profile);
+        Profiles.Add(viewModel);
+
+        FinishWelcome();
+        ToggleExpanded(viewModel);
+    }
+
+    [RelayCommand]
+    private void SkipWelcome() => FinishWelcome();
+
+    private void FinishWelcome()
+    {
+        _config.Settings.HasCompletedSetup = true;
+        IsWelcomeOpen = false;
+        SaveNow();
+    }
 
     public void RegisterHotkeys()
     {

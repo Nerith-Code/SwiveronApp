@@ -16,4 +16,5 @@ public class AppSettings
     public bool StartInTray { get; set; } = false;
     public bool CloseToTray { get; set;} = true;
     public bool CheckForUpdates { get; set; } = true;
+    public bool HasCompletedSetup { get; set; } = false;
 }

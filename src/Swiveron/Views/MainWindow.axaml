@@ -24,7 +24,7 @@
 
             <Button Grid.Column="1" Classes="accent"
                     Command="{Binding NewProfileCommand}"
-                    Margin="0,0,8,0" IsVisible="{Binding !IsSettingsOpen}">
+                    Margin="0,0,8,0" IsVisible="{Binding ShowProfiles}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <mi:MaterialIcon Kind="Plus" Width="18" Height="18" />
                     <TextBlock Text="New Profile" />
@@ -45,7 +45,7 @@
                        Foreground="{DynamicResource SwTextSecondaryBrush}" />
         </StackPanel>
         <Grid>
-            <Grid IsVisible="{Binding !IsSettingsOpen}">
+            <Grid IsVisible="{Binding ShowProfiles}">
                 <StackPanel IsVisible="{Binding !HasProfiles}"
                             VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6">
                     <TextBlock Text="No profiles yet" FontSize="18" HorizontalAlignment="Center"
@@ -391,6 +391,53 @@
                             </Grid>
                         </StackPanel>
                     </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <ScrollViewer IsVisible="{Binding IsWelcomeOpen}">
+                <StackPanel MaxWidth="520" HorizontalAlignment="Center" Spacing="18" Margin="0,24,0,0">
+                    <mi:MaterialIcon Kind="SwapHorizontalCircle" Width="64" Height="64"
+                                     HorizontalAlignment="Center"
+                                     Foreground="{DynamicResource SwAccentBrush}" />
+                    <TextBlock Text="Welcome to swiveron!" FontSize="26" FontWeight="Bold"
+                               HorizontalAlignment="Center"
+                               Foreground="{DynamicResource SwTextBrush}" />
+                    <TextBlock Text="Switch your whole setup with one hotkey" TextWrapping="Wrap"
+                               HorizontalAlignment="Center" Foreground="{DynamicResource SwTextSecondaryBrush}" />
+                    
+                    <Border DataContext="{Binding SettingsPage}" x:DataType="vm:SettingsViewModel"
+                            Background="{DynamicResource SwSurfaceBrush}"
+                            BorderBrush="{DynamicResource SwBorderBrush}" BorderThickness="1"
+                            CornerRadius="12" Padding="16">
+                        <StackPanel Spacing="16">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Theme" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource SwTextBrush}" />
+                                <ComboBox Grid.Column="1" ItemsSource="{Binding ThemeModes}"
+                                          SelectedItem="{Binding Theme}" Width="130" />
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding StartupSupported}">
+                                <TextBlock Text="Startup" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource SwTextBrush}" />
+                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding RunAtStartup}"
+                                              OnContent="" OffContent="" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Spacing="8">
+                        <Button Classes="primary" HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                Command="{Binding CreateFirstProfileCommand}">
+                            <TextBlock Text="Create my first profile using my current setup" />
+                        </Button>
+                        <Button Classes="flat" HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                Command="{Binding SkipWelcomeCommand}">
+                            <TextBlock Text="Skip for now" />
+                        </Button>
+                    </StackPanel>
                 </StackPanel>
             </ScrollViewer>
         </Grid>
