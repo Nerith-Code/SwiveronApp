@@ -45,7 +45,7 @@ public class ProcessCloser : IProcessCloser
                 
             }
 
-            foreach (Process process in targets.Where(p => p.HasExited))
+            foreach (Process process in targets.Where(p => !p.HasExited))
             {
                 try
                 {
