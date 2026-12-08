@@ -14,7 +14,7 @@ public static class HotkeyFormatter
     private static string DisplayPart(string part) => part switch
     {
         "Ctrl" => OperatingSystem.IsMacOS() ? "Control" : "Ctrl",
-        "Alt" => OperatingSystem.IsMacOS() ? "Option" : "Ctrl",
+        "Alt" => OperatingSystem.IsMacOS() ? "Option" : "Alt",
         "Meta" or "Win" => OperatingSystem.IsMacOS() ? "Command"
                         : OperatingSystem.IsWindows() ? "Win"
                         : "Super",

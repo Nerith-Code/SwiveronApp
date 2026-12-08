@@ -10,7 +10,7 @@ public class WindowsStartupService : IStartupService
 {
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ApprovedKeyPath =
-        @"Software\Microsoft\Windows\CurrentVersion\Run";
+        @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
     private const string ValueName = "Swiveron";
 
     public ServiceCapability Capability => ServiceCapability.Supported;

@@ -51,7 +51,7 @@ public class LinuxAudioService : IAudioService
 
     private static async Task SetDefaultAsync(string command, AudioDevice device)
     {
-        var result = await CommandRunner.RunAsync("paclt", new[] { command, device.Id});
+        var result = await CommandRunner.RunAsync("pactl", new[] { command, device.Id});
 
         if (!result.Success)
             throw new InvalidOperationException($"Could not switch to '{device.FriendlyName}': {result.StdErr.Trim()}");
