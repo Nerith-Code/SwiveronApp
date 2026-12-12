@@ -43,10 +43,8 @@ public static class ServiceRegistration
             services.AddSingleton<IProcessLauncher, MacOSProcessLauncher>();
             services.AddSingleton<IAudioService, MacOSAudioService>();
             services.AddSingleton<IStartupService, MacOSStartupService>();
-            // services.AddSingleton<IHotkeyService, MacOSHotkeyService>();
+            services.AddSingleton<IHotkeyService, MacOSHotkeyService>();
             // services.AddSingleton<IMonitorService, MacOSMonitorService>();
-            services.AddSingleton<IHotkeyService>(new UnsupportedHotkeyService(
-                "Global hotkeys aren't implemented on macOS yet. Bind 'swiveron switch <profile>' from Shortcuts or Hammerspoon."));
             services.AddSingleton<IMonitorService>(new UnsupportedMonitorService(
                 "Monitor switching isn't implemented on macOS yet."));
             // throw new PlatformNotSupportedException("The macOS process launcher has not been written yet.");
