@@ -82,7 +82,7 @@ public class HyprlandMonitorService : IMonitorService
                 DisplayName = $"{description} ({name})",
                 Enabled = !disabled,
                 X = ReadInt(monitor, "x"),
-                Y = ReadInt(monitor, "Y"),
+                Y = ReadInt(monitor, "y"),
                 Width = ReadInt(monitor, "width"),
                 Height = ReadInt(monitor, "height"),
                 RefreshRate = ReadDouble(monitor, "refreshRate"),

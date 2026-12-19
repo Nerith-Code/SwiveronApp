@@ -294,7 +294,7 @@ public partial class ProfileViewModel : ViewModelBase
     private static string CleanProcessName(string name)
     {
         name = name.Trim();
-        if (name.EndsWith("exe", StringComparison.OrdinalIgnoreCase))
+        if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
             name = name[..^4];
         return name;
     }

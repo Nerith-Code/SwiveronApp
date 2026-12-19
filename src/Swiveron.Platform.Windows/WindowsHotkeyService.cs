@@ -105,7 +105,7 @@ public sealed partial class WindowsHotkeyService : IHotkeyService, IDisposable
 
         foreach (int id in _callbacks.Keys)
         {
-            UnregisterHotkey(0, id);
+            UnregisterHotKey(0, id);
         }
     }
 
@@ -124,7 +124,7 @@ public sealed partial class WindowsHotkeyService : IHotkeyService, IDisposable
             {
                 if (owner._callbacks.Remove(id))
                 {
-                    UnregisterHotkey(0, id);
+                    UnregisterHotKey(0, id);
                 }
             });
         }
@@ -192,7 +192,7 @@ public sealed partial class WindowsHotkeyService : IHotkeyService, IDisposable
 
     [LibraryImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool UnregisterHotkey(nint hWnd, int id);
+    private static partial bool UnregisterHotKey(nint hWnd, int id);
 
     [LibraryImport("user32.dll", EntryPoint = "GetMessageW", SetLastError = true)]
     private static partial int GetMessage(out MSG lpMsg, nint hWnd,uint wMsgFilterMin, uint wMsgFilterMax);

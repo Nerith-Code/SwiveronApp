@@ -70,7 +70,7 @@ public partial class AppEntryViewModel : ViewModelBase
     public bool StartMinimized
     {
         get => Entry.StartMinimized;
-        set { if (SetProperty(Entry.StartMinimized, value, Entry, (e, v) => e.Enabled = v)) _changed(); }
+        set { if (SetProperty(Entry.StartMinimized, value, Entry, (e, v) => e.StartMinimized = v)) _changed(); }
     }
 
     [RelayCommand]
