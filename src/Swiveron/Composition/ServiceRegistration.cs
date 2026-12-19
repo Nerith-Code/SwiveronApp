@@ -47,7 +47,6 @@ public static class ServiceRegistration
             // services.AddSingleton<IMonitorService, MacOSMonitorService>();
             services.AddSingleton<IMonitorService>(new UnsupportedMonitorService(
                 "Monitor switching isn't implemented on macOS yet."));
-            // throw new PlatformNotSupportedException("The macOS process launcher has not been written yet.");
         }
 
         services.AddSingleton<IRgbService, OpenRgbService>();

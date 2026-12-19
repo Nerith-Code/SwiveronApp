@@ -82,7 +82,9 @@ public partial class AppEntryViewModel : ViewModelBase
     [RelayCommand]
     private async Task BrowseAsync()
     {
-        string? picked = await FilePickerHelper.PickFileAsync("Choose a program");
+        string? picked = OperatingSystem.IsMacOS()
+            ? await FilePickerHelper.PickAppBundleAsync("Choose an app")
+            : await FilePickerHelper.PickFileAsync("Choose a program");
         if (picked is null) return;
 
         Path = picked;
