@@ -45,6 +45,16 @@ public partial class ProfileViewModel : ViewModelBase
         _inputChoices = BuildAudioChoices(null, Profile.AudioInput);
         _monitorChoices = BuildMonitorChoices(null, profile.MonitorLayoutId);
         _rgbChoices = BuildRgbChoices(null, SavedRgb);
+
+        foreach (AppEntry entry in Profile.Apps)
+        {
+            Apps.Add(new AppEntryViewModel(entry, OnAppsChanged, RemoveApp));
+        }
+
+        foreach (string name in Profile.CloseProcesses)
+        {
+            CloseList.Add(new CloseEntryViewModel(name, OnCloseListChanged, RemoveCloseEntry));
+        }
     }
 
     public ObservableCollection<AppEntryViewModel> Apps { get; } = new();

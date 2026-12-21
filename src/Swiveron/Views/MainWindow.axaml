@@ -6,6 +6,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="820" d:DesignHeight="520"
+        MinWidth="410" MinHeight="260"
         x:Class="Swiveron.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/app.ico"
@@ -224,6 +225,12 @@
 
                                                     <ScrollViewer MaxHeight="280" VerticalScrollBarVisibility="Auto">
                                                         <ItemsControl ItemsSource="{Binding Apps}">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate>
+                                                                    <StackPanel Spacing="4" />
+                                                                </ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+
                                                             <ItemsControl.ItemTemplate>
                                                                 <DataTemplate x:DataType="vm:AppEntryViewModel">
                                                                     <Border Background="{DynamicResource SwBackgroundBrush}"
@@ -258,7 +265,7 @@
                                                                             <StackPanel Spacing="8" IsVisible="{Binding IsDetailsOpen}">
                                                                                 <TextBox Text="{Binding Arguments}" PlaceholderText="Arguments (optional)" />
                                                                                 <TextBox Text="{Binding WorkingDirectory}" PlaceholderText="Working directory (optional)" />
-                                                                                <Grid ColumnDefinitions="Auto,8,Auto,16">
+                                                                                <Grid ColumnDefinitions="Auto,8,Auto,8,Auto">
                                                                                     <TextBlock Text="Delay (ms)" VerticalAlignment="Center"
                                                                                             Foreground="{DynamicResource SwTextSecondaryBrush}" />
                                                                                     <NumericUpDown Grid.Column="2" Value="{Binding DelayMs}"
