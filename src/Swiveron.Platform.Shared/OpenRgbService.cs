@@ -13,29 +13,22 @@ public partial class OpenRgbService : IRgbService
 
     private static IReadOnlyList<string> GetProfileNames()
     {
-        try
-        {
-            using var client = new OpenRgbClient();
-            client.Connect();
-            return client.GetProfiles().ToList();
-        }
-        catch (Exception)
-        {
-            return Array.Empty<string>();
-        }
+        using var client = new OpenRgbClient();
+        client.Connect();
+        return client.GetProfiles().ToList();
     }
 
     private static void ApplyProfile(string profileName)
     {
+        using var client = new OpenRgbClient();
         try
         {
-            using var client = new OpenRgbClient();
-            client.Connect();
-            client.LoadProfile(profileName);
+            client.Connect();    
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            
+            throw new InvalidOperationException("Couldn't reach OpenRGB. Is it running with the SDK server on?", ex);
         }
+        client.LoadProfile(profileName);
     }
 }

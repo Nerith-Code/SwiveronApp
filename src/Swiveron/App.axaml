@@ -38,6 +38,60 @@
                 </ResourceDictionary>
 
             </ResourceDictionary.ThemeDictionaries>
+
+            <ControlTheme x:Key="SwScrollBarTheme" TargetType="ScrollBar">
+                <Setter Property="Opacity" Value="0" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+                    </Transitions>
+                </Setter>
+
+                <Style Selector="^:vertical">
+                    <Setter Property="Width" Value="10" />
+                    <Setter Property="Template">
+                        <ControlTemplate x:CompileBindings="False">
+                            <Track Orientation="Vertical"
+                                   IsDirectionReversed="True"
+                                   Minimum="{Binding Minimum}"
+                                   Maximum="{Binding Maximum}"
+                                   Value="{TemplateBinding Value, Mode=TwoWay}"
+                                   ViewportSize="{TemplateBinding ViewportSize}">
+                                <Thumb MinHeight="28">
+                                    <Thumb.Template>
+                                        <ControlTemplate>
+                                            <Border x:Name="ThumbBorder" Margin="3,2"
+                                                    CornerRadius="2" Background="#88808080" />
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track>
+                        </ControlTemplate>
+                    </Setter>
+                </Style>
+
+                <Style Selector="^:horizontal">
+                    <Setter Property="Height" Value="10" />
+                    <Setter Property="Template">
+                        <ControlTemplate x:CompileBindings="False">
+                            <Track Orientation="Horizontal"
+                                   Minimum="{Binding Minimum}"
+                                   Maximum="{Binding Maximum}"
+                                   Value="{TemplateBinding Value, Mode=TwoWay}"
+                                   ViewportSize="{TemplateBinding ViewportSize}">
+                                <Thumb MinHeight="28">
+                                    <Thumb.Template>
+                                        <ControlTemplate>
+                                            <Border x:Name="ThumbBorder" Margin="3,2"
+                                                    CornerRadius="2" Background="#88808080" />
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track>
+                        </ControlTemplate>
+                    </Setter>
+                </Style>
+            </ControlTheme>
         </ResourceDictionary>
     </Application.Resources>
 
@@ -106,6 +160,16 @@
         </Style>
         <Style Selector="mi|MaterialIcon.chevron.open">
             <Setter Property="RenderTransform" Value="rotate(90deg)" />
+        </Style>
+
+        <Style Selector="ScrollBar">
+            <Setter Property="Theme" Value="{StaticResource SwScrollBarTheme}" />
+        </Style>
+        <Style Selector="ScrollViewer:pointerover /template/ ScrollBar">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="ScrollBar Thumb:pointerover /template/ Border#ThumbBorder">
+            <Setter Property="Background" Value="#CC808080" />
         </Style>
     </Application.Styles>
 

@@ -98,6 +98,12 @@ public sealed record Hotkey(HotkeyModifiers Modifiers, string Key)
             key = raw.ToUpperInvariant();
             return true;
         }
+
+        if (raw.Length == 2 && raw[0].ToString() is "D")
+        {
+            key = raw[1].ToString();
+            return true;
+        }
         
         if (raw.Length is 2 or 3 && raw[0] is 'f' or 'F' && int.TryParse(raw.AsSpan(1), out int n) && n is >= 1 and <= 24)
         {
