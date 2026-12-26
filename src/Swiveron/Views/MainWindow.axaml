@@ -136,8 +136,9 @@
                                                             <TextBlock Text="Output" FontSize="12"
                                                                     Foreground="{DynamicResource SwTextSecondaryBrush}" />
                                                             <ComboBox ItemsSource="{Binding OutputChoices}"
-                                                                    SelectedItem="{Binding SelectedOutput}"
-                                                                    HorizontalAlignment="Stretch">
+                                                                      SelectedValueBinding="{Binding Key}"
+                                                                      SelectedValue="{Binding SelectedOutputKey}"
+                                                                      HorizontalAlignment="Stretch">
                                                                 <ComboBox.ItemTemplate>
                                                                     <DataTemplate x:DataType="vm:AudioChoice">
                                                                         <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
@@ -150,8 +151,9 @@
                                                             <TextBlock Text="Input" FontSize="12"
                                                                     Foreground="{DynamicResource SwTextSecondaryBrush}" />
                                                             <ComboBox ItemsSource="{Binding InputChoices}"
-                                                                    SelectedItem="{Binding SelectedInput}"
-                                                                    HorizontalAlignment="Stretch">
+                                                                      SelectedValueBinding="{Binding Key}"
+                                                                      SelectedValue="{Binding SelectedInputKey}"
+                                                                      HorizontalAlignment="Stretch">
                                                                 <ComboBox.ItemTemplate>
                                                                     <DataTemplate x:DataType="vm:AudioChoice">
                                                                         <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />

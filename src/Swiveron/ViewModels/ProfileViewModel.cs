@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Swiveron.Core.Hotkeys;
@@ -60,14 +61,34 @@ public partial class ProfileViewModel : ViewModelBase
     public ObservableCollection<AppEntryViewModel> Apps { get; } = new();
     public ObservableCollection<CloseEntryViewModel> CloseList { get; } = new();
 
-    public AudioChoice? SelectedOutput
+    public string? SelectedOutputKey
     {
-        get => OutputChoices.FirstOrDefault(c => c.Device?.Id == Profile.AudioOutput?.Id);
+        get => Profile.AudioOutput?.Id ?? "";
         set
         {
             if (value is null) return;
-            if (value.Device?.Id == Profile.AudioOutput?.Id) return;
-            Profile.AudioOutput = value.Device;
+            AudioChoice? choice = OutputChoices.FirstOrDefault(c => c.Key == value);
+            if (choice == null) return;
+            if (choice.Key == (Profile.AudioOutput?.Id ?? "")) return;
+
+            Profile.AudioOutput = choice.Device;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(Summary));
+            _save(Profile);
+        }
+    }
+
+    public string? SelectedInputKey
+    {
+        get => Profile.AudioOutput?.Id ?? "";
+        set
+        {
+            if (value is null) return;
+            AudioChoice? choice = OutputChoices.FirstOrDefault(c => c.Key == value);
+            if (choice == null) return;
+            if (choice.Key == (Profile.AudioOutput?.Id ?? "")) return;
+
+            Profile.AudioOutput = choice.Device;
             OnPropertyChanged();
             OnPropertyChanged(nameof(Summary));
             _save(Profile);
@@ -82,20 +103,6 @@ public partial class ProfileViewModel : ViewModelBase
             if (value is null) return;
             if (value.Id == Profile.MonitorLayoutId) return;
             Profile.MonitorLayoutId = value.Id;
-            OnPropertyChanged();
-            OnPropertyChanged(nameof(Summary));
-            _save(Profile);
-        }
-    }
-
-    public AudioChoice? SelectedInput
-    {
-        get => InputChoices.FirstOrDefault(c => c.Device?.Id == Profile.AudioInput?.Id);
-        set
-        {
-            if (value is null) return;
-            if (value.Device?.Id == Profile.AudioInput?.Id) return;
-            Profile.AudioInput = value.Device;
             OnPropertyChanged();
             OnPropertyChanged(nameof(Summary));
             _save(Profile);
@@ -240,8 +247,13 @@ public partial class ProfileViewModel : ViewModelBase
     {
         OutputChoices = BuildAudioChoices(outputs, Profile.AudioOutput);
         InputChoices = BuildAudioChoices(inputs, Profile.AudioInput);
-        OnPropertyChanged(nameof(SelectedOutput));
-        OnPropertyChanged(nameof(SelectedInput));
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            OnPropertyChanged(nameof(SelectedOutputKey));
+            OnPropertyChanged(nameof(SelectedInputKey));            
+        });
+
     }
 
     public void SetAudioUnavailable(string? note)
